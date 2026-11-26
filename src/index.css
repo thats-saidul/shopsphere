@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #ffc20e;
+  --color-primary-dark: #e6a800;
+  --color-dark: #151515;
+  --color-dark-soft: #2a2a2a;
+  --color-page: #f4f4f4;
+  --color-muted: #7a7a7a;
+  --color-line: #e5e5e5;
+  --color-danger: #e53935;
+  --color-success: #2e9e5b;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--color-page);
+  color: #1f1f1f;
+}
+
+button {
+  cursor: pointer;
+}

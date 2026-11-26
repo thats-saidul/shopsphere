@@ -1,0 +1,64 @@
+import { NavLink } from "react-router-dom";
+import { Package, ShoppingCart, Users, ShoppingBag, X } from "lucide-react";
+
+// Sidebar e jei link gulo dekhabe, ekhane list kore rakhlam
+const links = [
+  { to: "/products", label: "Products", icon: Package },
+  { to: "/cart", label: "Cart", icon: ShoppingCart },
+  { to: "/users", label: "Users", icon: Users },
+];
+
+function Sidebar({ open, onClose }) {
+  return (
+    <>
+      {/* Mobile e sidebar khulle pichone kalo parda */}
+      {open && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 left-0 z-40 h-screen w-64 bg-dark text-white flex flex-col transition-transform duration-200
+        ${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+      >
+        {/* Logo */}
+        <div className="flex items-center justify-between px-5 h-16 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <div className="bg-primary p-1.5 rounded-lg">
+              <ShoppingBag size={20} className="text-dark" />
+            </div>
+            <span className="text-lg font-bold">ShopSphere</span>
+          </div>
+          <button onClick={onClose} className="md:hidden text-white/70">
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* Nav links */}
+        <nav className="flex-1 p-4 space-y-2">
+          {links.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition ${
+                  isActive
+                    ? "bg-primary text-dark"
+                    : "text-white/70 hover:bg-dark-soft hover:text-white"
+                }`
+              }
+            >
+              <Icon size={20} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+    </>
+  );
+}
+
+export default Sidebar;
