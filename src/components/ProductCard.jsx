@@ -1,13 +1,19 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, ShoppingCart } from "lucide-react";
+import { Star, ShoppingCart, Check } from "lucide-react";
+import { useCart } from "../context/CartContext";
 
 function ProductCard({ product }) {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const [added, setAdded] = useState(false);
   const { id, title, price, category, image, rating } = product;
 
   const handleAddToCart = (e) => {
-    e.stopPropagation(); // button chaple card er click (details e jaoa) jeno na hoy
-    // Cart er kaj Step 8 e korbo
+    e.stopPropagation(); // card er click (details e jaoa) jeno na hoy
+    addToCart(id, 1);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500); // 1.5 sec por abar normal
   };
 
   return (
@@ -26,7 +32,7 @@ function ProductCard({ product }) {
           {category}
         </span>
 
-        <h3 className="mt-1 font-medium line-clamp-2 min-h-12">{title}</h3>
+        <h3 className="mt-1 font-medium line-clamp-2 min-h-[3rem]">{title}</h3>
 
         <div className="mt-2 flex items-center gap-1 text-sm">
           <Star size={14} className="fill-primary text-primary" />
@@ -37,14 +43,14 @@ function ProductCard({ product }) {
         <p className="mt-2 text-xl font-bold">${Number(price).toFixed(2)}</p>
       </div>
 
-      {/* Add to Cart: ekhon shudhu design, kaj korbe Step 8 e */}
+      {/* Add to Cart */}
       <div className="p-4 pt-0">
         <button
           onClick={handleAddToCart}
           className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold py-2.5 rounded-lg transition"
         >
-          <ShoppingCart size={18} />
-          Add to Cart
+          {added ? <Check size={18} /> : <ShoppingCart size={18} />}
+          {added ? "Added!" : "Add to Cart"}
         </button>
       </div>
     </div>

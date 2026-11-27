@@ -18,9 +18,9 @@ export function ProductProvider({ children }) {
         try {
           setProducts(JSON.parse(saved));
           setLoading(false);
-          return; // pelei ekhanei sesh, API call lagbe na
+          return;
         } catch {
-          localStorage.removeItem(STORAGE_KEY); // data kharap hole muche dao
+          localStorage.removeItem(STORAGE_KEY);
         }
       }
 
@@ -39,12 +39,56 @@ export function ProductProvider({ children }) {
     loadProducts();
   }, []);
 
+  // State ar localStorage dutoi ek sathe bodlay
+  const saveProducts = (list) => {
+    setProducts(list);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  };
+
+  // ---------- ADD ----------
+  const addProduct = (data) => {
+    const newProduct = {
+      ...data,
+      // Sob se boro id + 1 (API er id te vorsa kori na, karon fake API sob somoy ekoi id dey)
+      id: Math.max(0, ...products.map((p) => Number(p.id))) + 1,
+      price: Number(data.price),
+      rating: { rate: 0, count: 0 },
+    };
+
+    saveProducts([newProduct, ...products]); // notun product list er shurute
+    api.post("/products", data).catch(() => {}); // fake API, error ignore
+  };
+
+  // ---------- UPDATE ----------
+  const updateProduct = (id, data) => {
+    const updated = products.map((p) =>
+      p.id === id ? { ...p, ...data, price: Number(data.price) } : p
+    );
+
+    saveProducts(updated);
+    api.put(`/products/${id}`, data).catch(() => {});
+  };
+
+  // ---------- DELETE ----------
+  const deleteProduct = (id) => {
+    saveProducts(products.filter((p) => p.id !== id));
+    api.delete(`/products/${id}`).catch(() => {});
+  };
+
   return (
-    <ProductContext.Provider value={{ products, loading, error }}>
+    <ProductContext.Provider
+      value={{
+        products,
+        loading,
+        error,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+      }}
+    >
       {children}
     </ProductContext.Provider>
   );
 }
 
-// Sohoj vabe use korar jonno ekta chhoto hook
 export const useProducts = () => useContext(ProductContext);

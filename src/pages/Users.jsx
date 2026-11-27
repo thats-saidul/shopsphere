@@ -1,8 +1,116 @@
+import { Link } from "react-router-dom";
+import { Pencil, Trash2, Plus } from "lucide-react";
+import { useUsers } from "../context/UserContext";
+import { getUserId } from "../utils/auth";
+
 function Users() {
+  const { users, loading, error, deleteUser } = useUsers();
+  const myId = String(getUserId()); // je login kore ache
+
+  const handleDelete = (user) => {
+    if (window.confirm(`"${user.username}" ke delete korbe?`)) {
+      deleteUser(user.id);
+    }
+  };
+
   return (
     <div>
-      <h1 className="text-2xl font-bold">Users</h1>
-      <p className="text-muted mt-2">pore ekhane user list ashbe.</p>
+      {/* Header: title + Add User button */}
+<div className="flex items-center justify-between mb-6">
+  <div>
+    <h1 className="text-2xl font-bold">Users</h1>
+    {!loading && (
+      <p className="text-muted text-sm">{users.length} jon user</p>
+    )}
+  </div>
+
+  <Link
+    to="/users/add"
+    className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold px-4 py-2.5 rounded-lg transition"
+  >
+    <Plus size={18} />
+    Add User
+  </Link>
+</div>
+
+      {error && <p className="text-danger">{error}</p>}
+
+      {/* Loading */}
+      {loading && (
+        <div className="h-64 bg-white rounded-xl border border-line animate-pulse" />
+      )}
+
+      {/* Faka */}
+      {!loading && !error && users.length === 0 && (
+        <p className="text-muted">Kono user nai.</p>
+      )}
+
+      {/* Table */}
+      {!loading && users.length > 0 && (
+        <div className="bg-white rounded-xl border border-line overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="bg-page text-muted">
+              <tr>
+                <th className="px-4 py-3 font-medium">Name</th>
+                <th className="px-4 py-3 font-medium">Email</th>
+                <th className="px-4 py-3 font-medium">Phone</th>
+                <th className="px-4 py-3 font-medium">City</th>
+                <th className="px-4 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id} className="border-t border-line">
+                  {/* Name + username */}
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase shrink-0">
+                        {user.name?.firstname?.[0] ?? "?"}
+                      </div>
+                      <div>
+                        <p className="font-medium capitalize">
+                          {user.name?.firstname} {user.name?.lastname}
+                          {String(user.id) === myId && (
+                            <span className="ml-2 text-xs bg-dark text-white px-2 py-0.5 rounded-full normal-case">
+                              You
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-muted">@{user.username}</p>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-3">{user.email}</td>
+                  <td className="px-4 py-3">{user.phone}</td>
+                  <td className="px-4 py-3 capitalize">{user.address?.city}</td>
+
+                  {/* Edit / Delete */}
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <Link
+                        to={`/users/${user.id}/edit`}
+                        className="p-2 border border-line hover:border-dark rounded-lg transition"
+                        title="Edit"
+                      >
+                        <Pencil size={16} />
+                      </Link>
+                      <button
+                        onClick={() => handleDelete(user)}
+                        className="p-2 border border-danger text-danger hover:bg-danger hover:text-white rounded-lg transition"
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useProducts } from "../context/ProductContext";
+
+const inputClass =
+  "w-full border border-line rounded-lg px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+
+function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
+  const navigate = useNavigate();
+  const { products } = useProducts();
+  const [form, setForm] = useState(initialValues);
+
+  // Ager product gulo theke category list (suggestion er jonno)
+  const categories = [...new Set(products.map((p) => p.category))];
+
+  // Je input e lekha hocche, shudhu seta bodlay
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit({ ...form, title: form.title.trim() });
+  };
+
+  return (
+    <div className="max-w-2xl">
+      <h1 className="text-2xl font-bold mb-6">{heading}</h1>
+
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-xl border border-line p-6 space-y-5"
+      >
+        {/* Title */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Title</label>
+          <input
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            placeholder="Product er naam"
+            className={inputClass}
+            required
+          />
+        </div>
+
+        {/* Price + Category */}
+        <div className="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label className="block text-sm font-medium mb-1">Price ($)</label>
+            <input
+              name="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={form.price}
+              onChange={handleChange}
+              placeholder="29.99"
+              className={inputClass}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Category</label>
+            <input
+              name="category"
+              list="category-list"
+              value={form.category}
+              onChange={handleChange}
+              placeholder="Category lekho ba boro nao"
+              className={inputClass}
+              required
+            />
+            <datalist id="category-list">
+              {categories.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
+        </div>
+
+        {/* Image URL */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Image URL</label>
+          <input
+            name="image"
+            type="url"
+            value={form.image}
+            onChange={handleChange}
+            placeholder="https://..."
+            className={inputClass}
+            required
+          />
+          {form.image && (
+            <div className="mt-3 h-32 w-32 border border-line rounded-lg p-2 flex items-center justify-center">
+              <img
+                src={form.image}
+                alt="Preview"
+                className="max-h-full object-contain"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Description</label>
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            rows={4}
+            placeholder="Product er bornona"
+            className={inputClass}
+            required
+          />
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-3">
+          <button
+            type="submit"
+            className="bg-primary hover:bg-primary-dark text-dark font-semibold px-6 py-2.5 rounded-lg transition"
+          >
+            {submitLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="border border-line hover:border-dark px-6 py-2.5 rounded-lg font-medium transition"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default ProductForm;

@@ -1,9 +1,32 @@
+import { useNavigate } from "react-router-dom";
+import { useUsers } from "../context/UserContext";
+import UserForm from "../components/UserForm";
+
 function AddUser() {
+  const navigate = useNavigate();
+  const { addUser } = useUsers();
+
+  const handleSubmit = (data) => {
+    addUser(data);
+    navigate("/users"); // add hole list e jao
+  };
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Add User</h1>
-      <p className="text-muted mt-2">Step 9 e ekhane add user form ashbe.</p>
-    </div>
+    <UserForm
+      heading="Add User"
+      submitLabel="Add User"
+      initialValues={{
+        firstname: "",
+        lastname: "",
+        username: "",
+        email: "",
+        password: "",
+        phone: "",
+        city: "",
+        street: "",
+      }}
+      onSubmit={handleSubmit}
+    />
   );
 }
 
