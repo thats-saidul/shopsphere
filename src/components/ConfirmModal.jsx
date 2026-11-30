@@ -39,7 +39,7 @@ function ConfirmModal({
         <div className="flex items-start gap-3">
           <div
             className={`p-2 rounded-full shrink-0 ${
-              danger ? "bg-danger/10 text-danger" : "bg-primary/20 text-dark"
+              danger ? "bg-danger/10 text-danger" : "bg-primary/20 text-dark dark:text-primary"
             }`}
           >
             <AlertTriangle size={22} />

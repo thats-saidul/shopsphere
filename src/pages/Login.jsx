@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ShoppingBag, User, Lock } from "lucide-react";
+import { ShoppingBag, User, Lock, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import { saveToken } from "../utils/auth";
@@ -10,8 +10,16 @@ function Login() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // is the password visible?
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+    // Show a message if the user was logged out because of an expired session
+  useEffect(() => {
+    if (sessionStorage.getItem("sessionExpired")) {
+      sessionStorage.removeItem("sessionExpired"); // show it only once
+      toast.error("Your session has expired. Please log in again.");
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // stop the page from reloading on submit
@@ -57,17 +65,25 @@ function Login() {
             />
           </div>
 
-          {/* Password */}
+          {/* Password + show/hide button */}
           <div className="flex items-center gap-2 border border-line rounded-lg px-3 focus-within:border-primary">
             <Lock size={18} className="text-muted" />
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full py-3 outline-none"
               required
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="text-muted hover:text-dark transition"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
 
           {/* Error message */}

@@ -93,7 +93,7 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
             required
           />
           {form.image && (
-            <div className="mt-3 h-32 w-32 border border-line rounded-lg p-2 flex items-center justify-center">
+            <div className="mt-3 h-32 w-32 border border-line rounded-lg p-2 flex items-center justify-center bg-photo">
               <img
                 src={form.image}
                 alt="Preview"

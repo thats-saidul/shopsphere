@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Use a .dark class on <html> for the dark: variant (Tailwind v4 uses the OS setting by default) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-primary: #ffc20e;
   --color-primary-dark: #e6a800;
@@ -20,4 +23,31 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* A surface that stays white in dark mode (product photos have a white background) */
+@utility bg-photo {
+  background-color: #ffffff;
+}
+
+/* ---------- Dark mode ---------- */
+.dark {
+  color-scheme: dark; /* dark scrollbars, selects and form controls */
+  --color-page: #0f0f11;
+  --color-muted: #9a9aa3;
+  --color-line: #2c2c31;
+}
+
+.dark body {
+  color: #ececec;
+}
+
+/* Cards, header, inputs: every bg-white becomes a dark surface */
+.dark .bg-white {
+  background-color: #1a1a1d;
+}
+
+/* hover:border-dark would be invisible on a dark surface */
+.dark .hover\:border-dark:hover {
+  border-color: #ececec;
 }

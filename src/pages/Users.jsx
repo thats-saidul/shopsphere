@@ -11,6 +11,12 @@ function Users() {
   const [userToDelete, setUserToDelete] = useState(null); // the user waiting for delete confirmation
 
   const handleConfirmDelete = () => {
+    // Safety check: never delete the logged-in user, even if the button was bypassed
+    if (String(userToDelete.id) === myId) {
+      setUserToDelete(null);
+      return;
+    }
+
     deleteUser(userToDelete.id);
     setUserToDelete(null); // close the modal
   };
@@ -62,53 +68,63 @@ function Users() {
             </thead>
 
             <tbody>
-              {users.map((user) => (
-                <tr key={user.id} className="border-t border-line">
-                  {/* Name + username */}
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase shrink-0">
-                        {user.name?.firstname?.[0] ?? "?"}
-                      </div>
-                      <div>
-                        <p className="font-medium capitalize">
-                          {user.name?.firstname} {user.name?.lastname}
-                          {String(user.id) === myId && (
-                            <span className="ml-2 text-xs bg-dark text-white px-2 py-0.5 rounded-full normal-case">
-                              You
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-muted">@{user.username}</p>
-                      </div>
-                    </div>
-                  </td>
+              {users.map((user) => {
+                // Is this row the logged-in user?
+                const isMe = String(user.id) === myId;
 
-                  <td className="px-4 py-3">{user.email}</td>
-                  <td className="px-4 py-3">{user.phone}</td>
-                  <td className="px-4 py-3 capitalize">{user.address?.city}</td>
+                return (
+                  <tr key={user.id} className="border-t border-line">
+                    {/* Name + username */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase shrink-0">
+                          {user.name?.firstname?.[0] ?? "?"}
+                        </div>
+                        <div>
+                          <p className="font-medium capitalize">
+                            {user.name?.firstname} {user.name?.lastname}
+                            {isMe && (
+                              <span className="ml-2 text-xs bg-dark text-white px-2 py-0.5 rounded-full normal-case">
+                                You
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-muted">@{user.username}</p>
+                        </div>
+                      </div>
+                    </td>
 
-                  {/* Edit / Delete */}
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
-                      <Link
-                        to={`/users/${user.id}/edit`}
-                        className="p-2 border border-line hover:border-dark rounded-lg transition"
-                        title="Edit"
-                      >
-                        <Pencil size={16} />
-                      </Link>
-                      <button
-                        onClick={() => setUserToDelete(user)}
-                        className="p-2 border border-danger text-danger hover:bg-danger hover:text-white rounded-lg transition"
-                        title="Delete"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    <td className="px-4 py-3">{user.email}</td>
+                    <td className="px-4 py-3">{user.phone}</td>
+                    <td className="px-4 py-3 capitalize">
+                      {user.address?.city}
+                    </td>
+
+                    {/* Edit / Delete */}
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <Link
+                          to={`/users/${user.id}/edit`}
+                          className="p-2 border border-line hover:border-dark rounded-lg transition"
+                          title="Edit"
+                        >
+                          <Pencil size={16} />
+                        </Link>
+                        <button
+                          onClick={() => setUserToDelete(user)}
+                          disabled={isMe}
+                          title={
+                            isMe ? "You cannot delete your own account" : "Delete"
+                          }
+                          className="p-2 border border-danger text-danger hover:bg-danger hover:text-white rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-danger"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

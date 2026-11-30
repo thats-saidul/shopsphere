@@ -85,7 +85,7 @@ function Cart() {
                 <img
                   src={product.image}
                   alt={product.title}
-                  className="w-20 h-20 object-contain"
+                  className="w-20 h-20 object-contain bg-photo rounded-lg p-1"
                 />
 
                 <div className="flex-1 min-w-45">

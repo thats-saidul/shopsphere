@@ -1,5 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { Package, ShoppingCart, Users, ShoppingBag, X } from "lucide-react";
+import {
+  Package,
+  ShoppingCart,
+  Heart,
+  Users,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductContext";
 
@@ -7,6 +14,7 @@ import { useProducts } from "../context/ProductContext";
 const links = [
   { to: "/products", label: "Products", icon: Package },
   { to: "/cart", label: "Cart", icon: ShoppingCart },
+  { to: "/wishlist", label: "Wishlist", icon: Heart },
   { to: "/users", label: "Users", icon: Users },
 ];
 

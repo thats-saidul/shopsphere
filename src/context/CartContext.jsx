@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import { getUserId } from "../utils/auth";
+import useLocalStorage from "../hooks/useLocalStorage";
 
 const CartContext = createContext();
 
@@ -14,13 +15,17 @@ const buildBody = (userId, items) => ({
 
 export function CartProvider({ children }) {
   const userId = getUserId();
-  const storageKey = `cart_${userId}`; // every user has a separate cart
 
-  const [cart, setCart] = useState({ id: null, items: [] });
-  const [loading, setLoading] = useState(true);
+  // Every user has a separate cart. null = nothing saved yet
+  const [savedCart, setCart] = useLocalStorage(`cart_${userId}`, null);
+  const cart = savedCart ?? { id: null, items: [] }; // pages always get a cart object
+
+  const [loading, setLoading] = useState(savedCart === null);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (savedCart !== null) return; // cart is already saved, no API call needed
+
     const loadCart = async () => {
       if (!userId) {
         setError("User id not found. Please log in again.");
@@ -28,19 +33,6 @@ export function CartProvider({ children }) {
         return;
       }
 
-      // 1. Check localStorage first
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        try {
-          setCart(JSON.parse(saved));
-          setLoading(false);
-          return;
-        } catch {
-          localStorage.removeItem(storageKey);
-        }
-      }
-
-      // 2. Otherwise fetch this user's cart from the API
       try {
         const res = await api.get(`/carts/user/${userId}`);
 
@@ -57,9 +49,7 @@ export function CartProvider({ children }) {
           quantity,
         }));
 
-        const fresh = { id: res.data[0]?.id ?? Date.now(), items };
-        setCart(fresh);
-        localStorage.setItem(storageKey, JSON.stringify(fresh));
+        setCart({ id: res.data[0]?.id ?? Date.now(), items });
       } catch (err) {
         setError("Could not load the cart. Please try again.");
       } finally {
@@ -68,13 +58,8 @@ export function CartProvider({ children }) {
     };
 
     loadCart();
-  }, []);
-
-  // Updates the state and localStorage together
-  const saveCart = (newCart) => {
-    setCart(newCart);
-    localStorage.setItem(storageKey, JSON.stringify(newCart));
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run only once, when the provider mounts
 
   // ---------- ADD ----------
   const addToCart = (productId, quantity = 1) => {
@@ -88,7 +73,7 @@ export function CartProvider({ children }) {
         )
       : [...cart.items, { productId, quantity }];
 
-    saveCart({ ...cart, items });
+    setCart({ ...cart, items });
     api.post("/carts", buildBody(userId, [{ productId, quantity }])).catch(() => {});
     toast.success("Added to cart");
   };
@@ -101,7 +86,7 @@ export function CartProvider({ children }) {
       i.productId === productId ? { ...i, quantity } : i
     );
 
-    saveCart({ ...cart, items });
+    setCart({ ...cart, items });
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
   };
 
@@ -109,14 +94,14 @@ export function CartProvider({ children }) {
   const removeItem = (productId) => {
     const items = cart.items.filter((i) => i.productId !== productId);
 
-    saveCart({ ...cart, items });
+    setCart({ ...cart, items });
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
     toast.success("Removed from cart");
   };
 
   // ---------- CLEAR the whole cart ----------
   const clearCart = () => {
-    saveCart({ ...cart, items: [] });
+    setCart({ ...cart, items: [] });
     api.delete(`/carts/${cart.id}`).catch(() => {});
     toast.success("Cart cleared");
   };

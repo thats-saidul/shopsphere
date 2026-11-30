@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
-
-const STORAGE_KEY = "users";
+import useLocalStorage from "../hooks/useLocalStorage";
 
 const UserContext = createContext();
 
@@ -23,29 +22,20 @@ const toUserShape = (data) => ({
 });
 
 export function UserProvider({ children }) {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // null = nothing saved yet, so the users must be fetched from the API
+  const [saved, setUsers] = useLocalStorage("users", null);
+  const users = saved ?? []; // pages always get an array
+
+  const [loading, setLoading] = useState(saved === null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadUsers = async () => {
-      // 1. Check localStorage first
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          setUsers(JSON.parse(saved));
-          setLoading(false);
-          return;
-        } catch {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      }
+    if (saved !== null) return; // data is already saved, no API call needed
 
-      // 2. Otherwise fetch from the API
+    const loadUsers = async () => {
       try {
         const res = await api.get("/users");
-        setUsers(res.data);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+        setUsers(res.data); // the hook saves it to localStorage too
       } catch (err) {
         setError("Could not load users. Please try again.");
       } finally {
@@ -54,13 +44,8 @@ export function UserProvider({ children }) {
     };
 
     loadUsers();
-  }, []);
-
-  // Updates the state and localStorage together
-  const saveUsers = (list) => {
-    setUsers(list);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run only once, when the provider mounts
 
   // ---------- ADD ----------
   const addUser = (data) => {
@@ -70,7 +55,7 @@ export function UserProvider({ children }) {
       id: Math.max(0, ...users.map((u) => Number(u.id))) + 1,
     };
 
-    saveUsers([newUser, ...users]); // new user goes to the top
+    setUsers([newUser, ...users]); // new user goes to the top
     api.post("/users", shape).catch(() => {}); // fake API, ignore errors
     toast.success("User added");
   };
@@ -79,26 +64,26 @@ export function UserProvider({ children }) {
   const updateUser = (id, data) => {
     const shape = toUserShape(data);
 
-    const updated = users.map((u) =>
-      u.id === id
-        ? {
-            ...u,
-            ...shape,
-            // keep other nested fields (number, zipcode...) instead of losing them
-            name: { ...u.name, ...shape.name },
-            address: { ...u.address, ...shape.address },
-          }
-        : u
+    setUsers(
+      users.map((u) =>
+        u.id === id
+          ? {
+              ...u,
+              ...shape,
+              // keep other nested fields (number, zipcode...) instead of losing them
+              name: { ...u.name, ...shape.name },
+              address: { ...u.address, ...shape.address },
+            }
+          : u
+      )
     );
-
-    saveUsers(updated);
     api.put(`/users/${id}`, shape).catch(() => {});
     toast.success("User updated");
   };
 
   // ---------- DELETE ----------
   const deleteUser = (id) => {
-    saveUsers(users.filter((u) => u.id !== id));
+    setUsers(users.filter((u) => u.id !== id));
     api.delete(`/users/${id}`).catch(() => {});
     toast.success("User deleted");
   };

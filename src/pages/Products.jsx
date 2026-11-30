@@ -22,10 +22,17 @@ function Products() {
   const { products, loading, error } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Read the three filters from the URL
+  // Read the filters from the URL
   const search = (searchParams.get("search") || "").trim().toLowerCase();
   const category = searchParams.get("category") || "all";
   const sort = searchParams.get("sort") || "default";
+  const minInput = searchParams.get("minPrice") || "";
+  const maxInput = searchParams.get("maxPrice") || "";
+
+  // Empty (or 0) means "no limit"
+  const min = Number(minInput) || 0;
+  const max = Number(maxInput) || Infinity;
+  const invalidRange = max !== Infinity && min > max;
 
   // Changes one URL param and keeps the others
   const updateParam = (key, value, defaultValue) => {
@@ -38,15 +45,34 @@ function Products() {
     setSearchParams(params, { replace: true });
   };
 
+  // Is any filter active? (search is not counted, it lives in the topbar)
+  const hasFilters =
+    category !== "all" || sort !== "default" || minInput || maxInput;
+
+  // Clears category, sort and price, but keeps the search text
+  const resetFilters = () => {
+    const params = new URLSearchParams();
+    const currentSearch = searchParams.get("search");
+    if (currentSearch) params.set("search", currentSearch);
+    setSearchParams(params, { replace: true });
+  };
+
   // Unique category list from the products
   const categories = [...new Set(products.map((p) => p.category))];
 
-  // 1. Filter: search + category
+  // Lowest and highest price, used as input hints
+  const prices = products.map((p) => Number(p.price));
+  const lowest = prices.length ? Math.floor(Math.min(...prices)) : 0;
+  const highest = prices.length ? Math.ceil(Math.max(...prices)) : 0;
+
+  // 1. Filter: search + category + price range
   const filtered = products.filter(
     (p) =>
       (p.title.toLowerCase().includes(search) ||
         p.category.toLowerCase().includes(search)) &&
-      (category === "all" || p.category === category)
+      (category === "all" || p.category === category) &&
+      Number(p.price) >= min &&
+      Number(p.price) <= max
   );
 
   // 2. Sort: sort a copy, because sort() changes the original array
@@ -72,36 +98,77 @@ function Products() {
         </Link>
       </div>
 
-      {/* Filter bar: category chips + sort */}
+      {/* Filter bar */}
       {!loading && products.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex flex-wrap gap-2">
-            {["all", ...categories].map((c) => (
-              <button
-                key={c}
-                onClick={() => updateParam("category", c, "all")}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium border capitalize transition ${
-                  category === c
-                    ? "bg-primary border-primary text-dark"
-                    : "bg-white border-line hover:border-dark"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+        <div className="mb-6 space-y-4">
+          {/* Row 1: category chips + sort */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {["all", ...categories].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => updateParam("category", c, "all")}
+                  className={`px-4 py-1.5 rounded-full text-sm font-medium border capitalize transition ${
+                    category === c
+                      ? "bg-primary border-primary text-dark"
+                      : "bg-white border-line hover:border-dark"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={sort}
+              onChange={(e) => updateParam("sort", e.target.value, "default")}
+              className="border border-line rounded-lg px-3 py-2 bg-white outline-none focus:border-primary"
+            >
+              {sortOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <select
-            value={sort}
-            onChange={(e) => updateParam("sort", e.target.value, "default")}
-            className="border border-line rounded-lg px-3 py-2 bg-white outline-none focus:border-primary"
-          >
-            {sortOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          {/* Row 2: price range + reset */}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-muted">Price</span>
+
+            <input
+              type="number"
+              min="0"
+              placeholder={`Min $${lowest}`}
+              value={minInput}
+              onChange={(e) => updateParam("minPrice", e.target.value, "")}
+              className="w-28 border border-line rounded-lg px-3 py-2 bg-white outline-none focus:border-primary"
+            />
+            <span className="text-muted">to</span>
+            <input
+              type="number"
+              min="0"
+              placeholder={`Max $${highest}`}
+              value={maxInput}
+              onChange={(e) => updateParam("maxPrice", e.target.value, "")}
+              className="w-28 border border-line rounded-lg px-3 py-2 bg-white outline-none focus:border-primary"
+            />
+
+            {hasFilters && (
+              <button
+                onClick={resetFilters}
+                className="text-sm text-danger hover:underline"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
+          {invalidRange && (
+            <p className="text-sm text-danger">
+              Min price is higher than max price.
+            </p>
+          )}
         </div>
       )}
 

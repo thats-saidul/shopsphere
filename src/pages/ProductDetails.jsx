@@ -15,6 +15,7 @@ import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 import ZoomImage from "../components/ZoomImage";
 import ConfirmModal from "../components/ConfirmModal";
+import WishlistButton from "../components/WishlistButton";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -79,18 +80,18 @@ function ProductDetails() {
     <div>
       {/* Breadcrumb */}
       <nav className="flex items-center flex-wrap gap-1 text-sm text-muted mb-4">
-        <Link to="/products" className="hover:text-dark">
+        <Link to="/products" className="hover:text-dark dark:hover:text-white">
           Products
         </Link>
         <ChevronRight size={14} />
         <Link
           to={`/products?search=${encodeURIComponent(category)}`}
-          className="hover:text-dark capitalize"
+          className="hover:text-dark dark:hover:text-white capitalize"
         >
           {category}
         </Link>
         <ChevronRight size={14} />
-        <span className="text-dark line-clamp-1">{title}</span>
+        <span className="text-dark dark:text-white line-clamp-1">{title}</span>
       </nav>
 
       {/* Main card: image on the left, info on the right */}
@@ -171,16 +172,26 @@ function ProductDetails() {
             </div>
           </div>
 
-          {/* Add to Cart */}
-          <button
-            onClick={handleAddToCart}
-            className="mt-6 w-full md:w-auto md:self-start flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold px-10 py-3 rounded-lg transition"
-          >
-            {added ? <Check size={20} /> : <ShoppingCart size={20} />}
-            {added ? "Added to Cart" : "Add to Cart"}
-          </button>
+          {/* Add to Cart + Wishlist */}
+          <div className="mt-6 flex items-center gap-3">
+            <button
+              onClick={handleAddToCart}
+              className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold px-10 py-3 rounded-lg transition"
+            >
+              {added ? <Check size={20} /> : <ShoppingCart size={20} />}
+              {added ? "Added to Cart" : "Add to Cart"}
+            </button>
+
+            <WishlistButton
+              productId={product.id}
+              className="border border-line hover:border-dark h-12 w-12 flex items-center justify-center"
+            />
+          </div>
+          {/* ↑ closes the "Add to Cart + Wishlist" wrapper (this was missing) */}
         </div>
+        {/* ↑ closes the Info div */}
       </div>
+      {/* ↑ closes the Main card div */}
 
       {/* Product details */}
       <div className="mt-6 bg-white rounded-xl border border-line overflow-hidden">
@@ -188,7 +199,9 @@ function ProductDetails() {
           <h2 className="font-semibold">Product details</h2>
         </div>
         <div className="p-6">
-          <p className="text-dark-soft leading-relaxed">{description}</p>
+          <p className="text-dark-soft dark:text-white/80 leading-relaxed">
+            {description}
+          </p>
 
           <dl className="mt-5 grid grid-cols-[120px_1fr] gap-y-2 text-sm">
             <dt className="text-muted">Product ID</dt>

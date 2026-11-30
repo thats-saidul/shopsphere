@@ -21,7 +21,7 @@ function ZoomImage({ src, alt }) {
       }}
       onMouseLeave={() => setZoom(false)}
       onMouseMove={handleMouseMove}
-      className="h-72 md:h-96 overflow-hidden border border-line rounded-xl cursor-zoom-in"
+     className="h-72 md:h-96 overflow-hidden border border-line rounded-xl cursor-zoom-in bg-photo"
     >
       <img
         src={src}

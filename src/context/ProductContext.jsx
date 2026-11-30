@@ -1,35 +1,25 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
-
-const STORAGE_KEY = "products";
+import useLocalStorage from "../hooks/useLocalStorage";
 
 const ProductContext = createContext();
 
 export function ProductProvider({ children }) {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // null = nothing saved yet, so the products must be fetched from the API
+  const [saved, setProducts] = useLocalStorage("products", null);
+  const products = saved ?? []; // pages always get an array
+
+  const [loading, setLoading] = useState(saved === null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadProducts = async () => {
-      // 1. Check localStorage first
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          setProducts(JSON.parse(saved));
-          setLoading(false);
-          return; // found it, no API call needed
-        } catch {
-          localStorage.removeItem(STORAGE_KEY); // remove corrupted data
-        }
-      }
+    if (saved !== null) return; // data is already saved, no API call needed
 
-      // 2. Otherwise fetch from the API
+    const loadProducts = async () => {
       try {
         const res = await api.get("/products");
-        setProducts(res.data);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+        setProducts(res.data); // the hook saves it to localStorage too
       } catch (err) {
         setError("Could not load products. Please try again.");
       } finally {
@@ -38,13 +28,8 @@ export function ProductProvider({ children }) {
     };
 
     loadProducts();
-  }, []);
-
-  // Updates the state and localStorage together
-  const saveProducts = (list) => {
-    setProducts(list);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run only once, when the provider mounts
 
   // ---------- ADD ----------
   const addProduct = (data) => {
@@ -56,25 +41,25 @@ export function ProductProvider({ children }) {
       rating: { rate: 0, count: 0 },
     };
 
-    saveProducts([newProduct, ...products]); // new product goes to the top
+    setProducts([newProduct, ...products]); // new product goes to the top
     api.post("/products", data).catch(() => {}); // fake API, ignore errors
     toast.success("Product added");
   };
 
   // ---------- UPDATE ----------
   const updateProduct = (id, data) => {
-    const updated = products.map((p) =>
-      p.id === id ? { ...p, ...data, price: Number(data.price) } : p
+    setProducts(
+      products.map((p) =>
+        p.id === id ? { ...p, ...data, price: Number(data.price) } : p
+      )
     );
-
-    saveProducts(updated);
     api.put(`/products/${id}`, data).catch(() => {});
     toast.success("Product updated");
   };
 
   // ---------- DELETE ----------
   const deleteProduct = (id) => {
-    saveProducts(products.filter((p) => p.id !== id));
+    setProducts(products.filter((p) => p.id !== id));
     api.delete(`/products/${id}`).catch(() => {});
     toast.success("Product deleted");
   };
