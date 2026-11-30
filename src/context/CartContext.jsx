@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
 import { getUserId } from "../utils/auth";
+import toast from "react-hot-toast";
 
 const CartContext = createContext();
 
@@ -75,7 +76,7 @@ export function CartProvider({ children }) {
     localStorage.setItem(storageKey, JSON.stringify(newCart));
   };
 
-  // ---------- ADD ----------
+   // ---------- ADD ----------
   const addToCart = (productId, quantity = 1) => {
     const exists = cart.items.some((i) => i.productId === productId);
 
@@ -89,6 +90,7 @@ export function CartProvider({ children }) {
 
     saveCart({ ...cart, items });
     api.post("/carts", buildBody(userId, [{ productId, quantity }])).catch(() => {});
+    toast.success("Cart e add hoyeche"); // ← notun
   };
 
   // ---------- UPDATE quantity ----------
@@ -103,18 +105,20 @@ export function CartProvider({ children }) {
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
   };
 
-  // ---------- REMOVE ekta product ----------
+    // ---------- REMOVE ekta product ----------
   const removeItem = (productId) => {
     const items = cart.items.filter((i) => i.productId !== productId);
 
     saveCart({ ...cart, items });
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
+    toast.success("Cart removed"); // ← notun
   };
 
   // ---------- CLEAR puro cart ----------
   const clearCart = () => {
     saveCart({ ...cart, items: [] });
     api.delete(`/carts/${cart.id}`).catch(() => {});
+    toast.success("Cart cleared"); // ← notun
   };
 
   return (

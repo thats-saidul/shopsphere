@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
+import toast from "react-hot-toast";
 
 const STORAGE_KEY = "users";
 
@@ -61,7 +62,7 @@ export function UserProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   };
 
-  // ---------- ADD ----------
+    // ---------- ADD ----------
   const addUser = (data) => {
     const shape = toUserShape(data);
     const newUser = {
@@ -69,8 +70,9 @@ export function UserProvider({ children }) {
       id: Math.max(0, ...users.map((u) => Number(u.id))) + 1,
     };
 
-    saveUsers([newUser, ...users]); // notun user list er shurute
-    api.post("/users", shape).catch(() => {}); // fake API, error ignore
+    saveUsers([newUser, ...users]);
+    api.post("/users", shape).catch(() => {});
+    toast.success("User add hoyeche"); // ← notun
   };
 
   // ---------- UPDATE ----------
@@ -82,7 +84,6 @@ export function UserProvider({ children }) {
         ? {
             ...u,
             ...shape,
-            // nested object e onno field (number, zipcode...) thakle hariye na jay
             name: { ...u.name, ...shape.name },
             address: { ...u.address, ...shape.address },
           }
@@ -91,14 +92,15 @@ export function UserProvider({ children }) {
 
     saveUsers(updated);
     api.put(`/users/${id}`, shape).catch(() => {});
+    toast.success("User update hoyeche"); // ← notun
   };
 
   // ---------- DELETE ----------
   const deleteUser = (id) => {
     saveUsers(users.filter((u) => u.id !== id));
     api.delete(`/users/${id}`).catch(() => {});
+    toast.success("User delete hoyeche"); // ← notun
   };
-
   return (
     <UserContext.Provider
       value={{ users, loading, error, addUser, updateUser, deleteUser }}

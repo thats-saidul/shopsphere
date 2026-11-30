@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
+import toast from "react-hot-toast";
 
 const STORAGE_KEY = "products";
 
@@ -55,8 +56,9 @@ export function ProductProvider({ children }) {
       rating: { rate: 0, count: 0 },
     };
 
-    saveProducts([newProduct, ...products]); // notun product list er shurute
-    api.post("/products", data).catch(() => {}); // fake API, error ignore
+    saveProducts([newProduct, ...products]);
+    api.post("/products", data).catch(() => {});
+    toast.success("Product added"); // ← notun
   };
 
   // ---------- UPDATE ----------
@@ -65,14 +67,16 @@ export function ProductProvider({ children }) {
       p.id === id ? { ...p, ...data, price: Number(data.price) } : p
     );
 
-    saveProducts(updated);
+   saveProducts(updated);
     api.put(`/products/${id}`, data).catch(() => {});
+    toast.success("Product updated"); // ← notun
   };
 
   // ---------- DELETE ----------
-  const deleteProduct = (id) => {
+   const deleteProduct = (id) => {
     saveProducts(products.filter((p) => p.id !== id));
     api.delete(`/products/${id}`).catch(() => {});
+    toast.success("Product deleted"); // ← notun
   };
 
   return (

@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductContext";
+import ConfirmModal from "../components/ConfirmModal";
 
 function Cart() {
   const { cart, loading, error, updateQuantity, removeItem, clearCart } =
     useCart();
   const { products } = useProducts();
+  const [showClear, setShowClear] = useState(false);
 
   // Cart er protita item er shathe oi product er full data jure dei
   const rows = cart.items
@@ -23,10 +26,9 @@ function Cart() {
   );
 
   const handleClear = () => {
-    if (window.confirm("Cart er sob product muche felbe?")) {
-      clearCart();
-    }
-  };
+  clearCart();
+  setShowClear(false);
+};
 
   if (loading) {
     return (
@@ -45,7 +47,7 @@ function Cart() {
 
         {rows.length > 0 && (
           <button
-            onClick={handleClear}
+            onClick={() => setShowClear(true)}
             className="flex items-center gap-2 border border-danger text-danger hover:bg-danger hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition"
           >
             <Trash2 size={16} />
@@ -86,7 +88,7 @@ function Cart() {
                   className="w-20 h-20 object-contain"
                 />
 
-                <div className="flex-1 min-w-[180px]">
+                <div className="flex-1 min-w-45">
                   <Link
                     to={`/products/${product.id}`}
                     className="font-medium line-clamp-2 hover:text-primary-dark"
@@ -153,6 +155,14 @@ function Cart() {
           </div>
         </div>
       )}
+       <ConfirmModal
+        open={showClear}
+        title="Cart khali korbe?"
+        message="Cart er sob product muche jabe."
+        confirmLabel="Clear Cart"
+        onConfirm={handleClear}
+        onCancel={() => setShowClear(false)}
+      />
     </div>
   );
 }

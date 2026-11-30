@@ -14,8 +14,10 @@ import { useProducts } from "../context/ProductContext";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 import ZoomImage from "../components/ZoomImage";
+import ConfirmModal from "../components/ConfirmModal";
 
 function ProductDetails() {
+  const [showDelete, setShowDelete] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading, deleteProduct } = useProducts();
@@ -69,10 +71,8 @@ function ProductDetails() {
 };
 
   const handleDelete = () => {
-  if (window.confirm("Ei product ta delete korbe?")) {
-    deleteProduct(product.id);
-    navigate("/products");
-  }
+  deleteProduct(product.id);
+  navigate("/products");
 };
 
   return (
@@ -116,7 +116,7 @@ function ProductDetails() {
                 Edit
               </Link>
               <button
-                    onClick={handleDelete}
+                    onClick={() => setShowDelete(true)}
                     className="flex items-center gap-1.5 border border-danger text-danger hover:bg-danger hover:text-white px-3 py-1.5 rounded-lg text-sm font-medium transition"
                     >
                 <Trash2 size={15} />
@@ -215,6 +215,15 @@ function ProductDetails() {
           </div>
         </div>
       )}
+       {/* Delete confirm modal */}
+      <ConfirmModal
+        open={showDelete}
+        title="Product delete korbe?"
+        message={`"${title}" muche jabe.`}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
+        onCancel={() => setShowDelete(false)}
+      />
     </div>
   );
 }

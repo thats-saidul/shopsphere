@@ -1,7 +1,15 @@
 import { NavLink } from "react-router-dom";
-import { Package, ShoppingCart, Users, ShoppingBag, X } from "lucide-react";
+import {
+  Package,
+  ShoppingCart,
+  Users,
+  ShoppingBag,
+  X,
+} from "lucide-react";
+import { useCart } from "../context/CartContext";
+import { useProducts } from "../context/ProductContext";
 
-// Sidebar e jei link gulo dekhabe, ekhane list kore rakhlam
+// Sidebar e jei link gulo dekhabe
 const links = [
   { to: "/products", label: "Products", icon: Package },
   { to: "/cart", label: "Cart", icon: ShoppingCart },
@@ -9,6 +17,14 @@ const links = [
 ];
 
 function Sidebar({ open, onClose }) {
+  const { cart } = useCart();
+  const { products } = useProducts();
+
+  // Cart er total item (quantity shoho). Delete howa product ke gone na
+  const cartCount = cart.items
+    .filter((i) => products.some((p) => p.id === i.productId))
+    .reduce((sum, i) => sum + i.quantity, 0);
+
   return (
     <>
       {/* Mobile e sidebar khulle pichone kalo parda */}
@@ -51,8 +67,23 @@ function Sidebar({ open, onClose }) {
                 }`
               }
             >
-              <Icon size={20} />
-              {label}
+              {({ isActive }) => (
+                <>
+                  <Icon size={20} />
+                  {label}
+
+                  {/* Shudhu Cart link e, item thakle badge */}
+                  {to === "/cart" && cartCount > 0 && (
+                    <span
+                      className={`ml-auto min-w-6 text-center text-xs font-bold px-1.5 py-0.5 rounded-full ${
+                        isActive ? "bg-dark text-white" : "bg-primary text-dark"
+                      }`}
+                    >
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  )}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShoppingBag, User, Lock } from "lucide-react";
 import api from "../api/axios";
 import { saveToken } from "../utils/auth";
+import toast from "react-hot-toast";
 
 function Login() {
   const navigate = useNavigate();
@@ -19,12 +20,11 @@ function Login() {
 
     try {
       const res = await api.post("/auth/login", { username, password });
-      saveToken(res.data.token); // localStorage e token save
-      navigate("/products"); // login hole products page e jao
+      saveToken(res.data.token);
+      toast.success("Login successful"); // ← notun
+      navigate("/products");
     } catch (err) {
-      setError("Invalid username or password");
-    } finally {
-      setLoading(false); // success hok ba fail, loading bondho
+      setError("Error Username or password");
     }
   };
 

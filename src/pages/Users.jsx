@@ -2,16 +2,18 @@ import { Link } from "react-router-dom";
 import { Pencil, Trash2, Plus } from "lucide-react";
 import { useUsers } from "../context/UserContext";
 import { getUserId } from "../utils/auth";
+import { useState } from "react";
+import ConfirmModal from "../components/ConfirmModal";
 
 function Users() {
   const { users, loading, error, deleteUser } = useUsers();
   const myId = String(getUserId()); // je login kore ache
+  const [userToDelete, setUserToDelete] = useState(null); // kon user delete korbo
 
-  const handleDelete = (user) => {
-    if (window.confirm(`"${user.username}" ke delete korbe?`)) {
-      deleteUser(user.id);
-    }
-  };
+  const handleConfirmDelete = () => {
+  deleteUser(userToDelete.id);
+  setUserToDelete(null); // modal bondho
+};
 
   return (
     <div>
@@ -48,7 +50,7 @@ function Users() {
       {/* Table */}
       {!loading && users.length > 0 && (
         <div className="bg-white rounded-xl border border-line overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-180 text-left text-sm">
             <thead className="bg-page text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
@@ -97,7 +99,7 @@ function Users() {
                         <Pencil size={16} />
                       </Link>
                       <button
-                        onClick={() => handleDelete(user)}
+                        onClick={() => setUserToDelete(user)}
                         className="p-2 border border-danger text-danger hover:bg-danger hover:text-white rounded-lg transition"
                         title="Delete"
                       >
@@ -111,6 +113,14 @@ function Users() {
           </table>
         </div>
       )}
+      <ConfirmModal
+        open={!!userToDelete}
+        title="User delete korbe?"
+        message={`@${userToDelete?.username} ke muche felbe.`}
+        confirmLabel="Delete"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setUserToDelete(null)}
+      />
     </div>
   );
 }
