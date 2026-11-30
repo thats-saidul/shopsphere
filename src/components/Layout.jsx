@@ -4,14 +4,14 @@ import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 
 function Layout() {
-  // Mobile e sidebar khola/bondho mone rakhe
+  // Remembers whether the sidebar is open on mobile
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <div className="min-h-screen">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      
+      {/* md:ml-64 → on large screens leave 256px on the left for the sidebar */}
       <div className="md:ml-64">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
 

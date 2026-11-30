@@ -4,7 +4,7 @@ import { getToken } from "../utils/auth";
 function PublicRoute() {
   const token = getToken();
 
-  // Token ache tahole ar login page lagbe na, products e pathao
+  // Token exists → no need for the login page, go to products
   if (token) {
     return <Navigate to="/products" replace />;
   }

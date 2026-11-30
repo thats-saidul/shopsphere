@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShoppingBag, User, Lock } from "lucide-react";
+import toast from "react-hot-toast";
 import api from "../api/axios";
 import { saveToken } from "../utils/auth";
-import toast from "react-hot-toast";
 
 function Login() {
   const navigate = useNavigate();
@@ -14,17 +14,19 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // form submit e page reload bondho
+    e.preventDefault(); // stop the page from reloading on submit
     setError("");
     setLoading(true);
 
     try {
       const res = await api.post("/auth/login", { username, password });
-      saveToken(res.data.token);
-      toast.success("Login successful"); // ← notun
-      navigate("/products");
+      saveToken(res.data.token); // save the token in localStorage
+      toast.success("Login successful");
+      navigate("/products"); // go to products after login
     } catch (err) {
-      setError("Error Username or password");
+      setError("Incorrect username or password");
+    } finally {
+      setLoading(false); // stop loading on both success and failure
     }
   };
 
@@ -39,7 +41,7 @@ function Login() {
           <h1 className="text-2xl font-bold">ShopSphere</h1>
         </div>
 
-        <p className="text-center text-muted mb-6">Account e login koro</p>
+        <p className="text-center text-muted mb-6">Sign in to your account</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Username */}
@@ -76,7 +78,7 @@ function Login() {
             disabled={loading}
             className="w-full bg-primary hover:bg-primary-dark text-dark font-semibold py-3 rounded-lg transition disabled:opacity-60"
           >
-            {loading ? "Login hocche..." : "Login"}
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
       </div>

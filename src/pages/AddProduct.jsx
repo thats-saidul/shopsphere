@@ -8,7 +8,7 @@ function AddProduct() {
 
   const handleSubmit = (data) => {
     addProduct(data);
-    navigate("/products"); // add hole list e jao
+    navigate("/products"); // go back to the list after adding
   };
 
   return (

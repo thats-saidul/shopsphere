@@ -9,6 +9,7 @@ import Cart from "./pages/Cart";
 import Users from "./pages/Users";
 import AddUser from "./pages/AddUser";
 import EditUser from "./pages/EditUser";
+import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicRoute from "./routes/PublicRoute";
 import Layout from "./components/Layout";
@@ -19,7 +20,7 @@ import { UserProvider } from "./context/UserContext";
 function App() {
   return (
     <>
-      {/* Toast message er jayga. Sob page e kaj korbe */}
+      {/* Place where toast messages appear. Works on every page */}
       <Toaster
         position="top-center"
         toastOptions={{
@@ -32,12 +33,12 @@ function App() {
       />
 
       <Routes>
-        {/* Public: shudhu token na thakle */}
+        {/* Public: only when there is no token */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
         </Route>
 
-        {/* Protected: token thakle → Layout (Sidebar + Topbar) → page */}
+        {/* Protected: token exists → Layout (Sidebar + Topbar) → page */}
         <Route element={<ProtectedRoute />}>
           <Route
             element={
@@ -61,7 +62,11 @@ function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/products" replace />} />
+        {/* Home (/) → redirect to products */}
+        <Route path="/" element={<Navigate to="/products" replace />} />
+
+        {/* Any other URL → 404 page */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );

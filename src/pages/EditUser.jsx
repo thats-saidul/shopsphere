@@ -18,12 +18,12 @@ function EditUser() {
   if (!user) {
     return (
       <div className="bg-white rounded-xl border border-line p-10 text-center">
-        <h1 className="text-xl font-semibold">User paoa jay ni</h1>
+        <h1 className="text-xl font-semibold">User not found</h1>
         <Link
           to="/users"
           className="inline-block mt-4 bg-primary hover:bg-primary-dark text-dark font-semibold px-4 py-2 rounded-lg transition"
         >
-          Users e fire jao
+          Back to Users
         </Link>
       </div>
     );
@@ -31,7 +31,7 @@ function EditUser() {
 
   const handleSubmit = (data) => {
     updateUser(user.id, data);
-    navigate("/users"); // save hole list e jao
+    navigate("/users"); // go back to the list after saving
   };
 
   return (

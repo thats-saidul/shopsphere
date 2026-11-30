@@ -4,7 +4,7 @@ function ZoomImage({ src, alt }) {
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
 
-  // Mouse box er bhitore kothay ache, seta % e ber kore
+  // Calculate where the mouse is inside the box, in percent
   const handleMouseMove = (e) => {
     const { left, top, width, height } =
       e.currentTarget.getBoundingClientRect();

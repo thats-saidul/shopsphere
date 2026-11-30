@@ -1,39 +1,39 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Pencil, Trash2, Plus } from "lucide-react";
 import { useUsers } from "../context/UserContext";
 import { getUserId } from "../utils/auth";
-import { useState } from "react";
 import ConfirmModal from "../components/ConfirmModal";
 
 function Users() {
   const { users, loading, error, deleteUser } = useUsers();
-  const myId = String(getUserId()); // je login kore ache
-  const [userToDelete, setUserToDelete] = useState(null); // kon user delete korbo
+  const myId = String(getUserId()); // the logged-in user
+  const [userToDelete, setUserToDelete] = useState(null); // the user waiting for delete confirmation
 
   const handleConfirmDelete = () => {
-  deleteUser(userToDelete.id);
-  setUserToDelete(null); // modal bondho
-};
+    deleteUser(userToDelete.id);
+    setUserToDelete(null); // close the modal
+  };
 
   return (
     <div>
       {/* Header: title + Add User button */}
-<div className="flex items-center justify-between mb-6">
-  <div>
-    <h1 className="text-2xl font-bold">Users</h1>
-    {!loading && (
-      <p className="text-muted text-sm">{users.length} jon user</p>
-    )}
-  </div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Users</h1>
+          {!loading && (
+            <p className="text-muted text-sm">{users.length} users</p>
+          )}
+        </div>
 
-  <Link
-    to="/users/add"
-    className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold px-4 py-2.5 rounded-lg transition"
-  >
-    <Plus size={18} />
-    Add User
-  </Link>
-</div>
+        <Link
+          to="/users/add"
+          className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-dark font-semibold px-4 py-2.5 rounded-lg transition"
+        >
+          <Plus size={18} />
+          Add User
+        </Link>
+      </div>
 
       {error && <p className="text-danger">{error}</p>}
 
@@ -42,9 +42,9 @@ function Users() {
         <div className="h-64 bg-white rounded-xl border border-line animate-pulse" />
       )}
 
-      {/* Faka */}
+      {/* Empty */}
       {!loading && !error && users.length === 0 && (
-        <p className="text-muted">Kono user nai.</p>
+        <p className="text-muted">No users found.</p>
       )}
 
       {/* Table */}
@@ -113,10 +113,12 @@ function Users() {
           </table>
         </div>
       )}
+
+      {/* Delete confirmation modal */}
       <ConfirmModal
         open={!!userToDelete}
-        title="User delete korbe?"
-        message={`@${userToDelete?.username} ke muche felbe.`}
+        title="Delete this user?"
+        message={`@${userToDelete?.username} will be removed.`}
         confirmLabel="Delete"
         onConfirm={handleConfirmDelete}
         onCancel={() => setUserToDelete(null)}

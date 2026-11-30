@@ -4,12 +4,12 @@ import { getToken } from "../utils/auth";
 function ProtectedRoute() {
   const token = getToken();
 
-  // Token na thakle login page e pathao
+  // No token → send the user to the login page
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  // Token ache tahole ei route er bhitorer page dekhao
+  // Token exists → show the pages inside this route
   return <Outlet />;
 }
 

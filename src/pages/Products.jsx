@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { useProducts } from "../context/ProductContext";
 import ProductCard from "../components/ProductCard";
 
-// Sort er option gulo. "default" e kono sort nai (list jemon ache temon)
+// Sort options. "default" means no sorting (keep the list order)
 const sortOptions = [
   { value: "default", label: "Default" },
   { value: "price-asc", label: "Price: Low to High" },
@@ -11,7 +11,7 @@ const sortOptions = [
   { value: "rating-desc", label: "Rating: High to Low" },
 ];
 
-// Protita sort option er jonno compare function
+// A compare function for each sort option
 const sorters = {
   "price-asc": (a, b) => Number(a.price) - Number(b.price),
   "price-desc": (a, b) => Number(b.price) - Number(a.price),
@@ -22,23 +22,23 @@ function Products() {
   const { products, loading, error } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // URL theke tin ta filter pori
+  // Read the three filters from the URL
   const search = (searchParams.get("search") || "").trim().toLowerCase();
   const category = searchParams.get("category") || "all";
   const sort = searchParams.get("sort") || "default";
 
-  // URL er ekta param bodlay, baki gulo rekhe dey
+  // Changes one URL param and keeps the others
   const updateParam = (key, value, defaultValue) => {
     const params = new URLSearchParams(searchParams);
     if (value === defaultValue) {
-      params.delete(key); // default hole URL e rakhar dorkar nai
+      params.delete(key); // no need to keep default values in the URL
     } else {
       params.set(key, value);
     }
     setSearchParams(params, { replace: true });
   };
 
-  // Product gulo theke unique category list
+  // Unique category list from the products
   const categories = [...new Set(products.map((p) => p.category))];
 
   // 1. Filter: search + category
@@ -49,7 +49,7 @@ function Products() {
       (category === "all" || p.category === category)
   );
 
-  // 2. Sort: copy kore sort kori, noyto original array bodle jay
+  // 2. Sort: sort a copy, because sort() changes the original array
   const visible = sorters[sort] ? [...filtered].sort(sorters[sort]) : filtered;
 
   return (
@@ -59,7 +59,7 @@ function Products() {
         <div>
           <h1 className="text-2xl font-bold">Products</h1>
           {!loading && (
-            <p className="text-muted text-sm">{visible.length} ta product</p>
+            <p className="text-muted text-sm">{visible.length} products</p>
           )}
         </div>
 
@@ -72,7 +72,7 @@ function Products() {
         </Link>
       </div>
 
-      {/* Filter bar: category chip + sort */}
+      {/* Filter bar: category chips + sort */}
       {!loading && products.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex flex-wrap gap-2">
@@ -120,9 +120,9 @@ function Products() {
         </div>
       )}
 
-      {/* Kono product mile ni */}
+      {/* No product matched */}
       {!loading && !error && visible.length === 0 && (
-        <p className="text-muted">Kono product paoa jay ni.</p>
+        <p className="text-muted">No products found.</p>
       )}
 
       {/* Product grid */}

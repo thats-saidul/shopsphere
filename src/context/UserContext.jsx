@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../api/axios";
 import toast from "react-hot-toast";
+import api from "../api/axios";
 
 const STORAGE_KEY = "users";
 
 const UserContext = createContext();
 
-// Form er soja (flat) data ke API er nested shape e bodlay
+// Converts the flat form data into the nested shape the API uses
 const toUserShape = (data) => ({
   email: data.email.trim(),
   username: data.username.trim(),
@@ -29,7 +29,7 @@ export function UserProvider({ children }) {
 
   useEffect(() => {
     const loadUsers = async () => {
-      // 1. Age localStorage e dekho
+      // 1. Check localStorage first
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
@@ -41,13 +41,13 @@ export function UserProvider({ children }) {
         }
       }
 
-      // 2. Na pele API theke ano
+      // 2. Otherwise fetch from the API
       try {
         const res = await api.get("/users");
         setUsers(res.data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
       } catch (err) {
-        setError("Users load kora gelo na. Abar try koro.");
+        setError("Could not load users. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -56,13 +56,13 @@ export function UserProvider({ children }) {
     loadUsers();
   }, []);
 
-  // State ar localStorage dutoi ek sathe bodlay
+  // Updates the state and localStorage together
   const saveUsers = (list) => {
     setUsers(list);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   };
 
-    // ---------- ADD ----------
+  // ---------- ADD ----------
   const addUser = (data) => {
     const shape = toUserShape(data);
     const newUser = {
@@ -70,9 +70,9 @@ export function UserProvider({ children }) {
       id: Math.max(0, ...users.map((u) => Number(u.id))) + 1,
     };
 
-    saveUsers([newUser, ...users]);
-    api.post("/users", shape).catch(() => {});
-    toast.success("User add hoyeche"); // ← notun
+    saveUsers([newUser, ...users]); // new user goes to the top
+    api.post("/users", shape).catch(() => {}); // fake API, ignore errors
+    toast.success("User added");
   };
 
   // ---------- UPDATE ----------
@@ -84,6 +84,7 @@ export function UserProvider({ children }) {
         ? {
             ...u,
             ...shape,
+            // keep other nested fields (number, zipcode...) instead of losing them
             name: { ...u.name, ...shape.name },
             address: { ...u.address, ...shape.address },
           }
@@ -92,15 +93,16 @@ export function UserProvider({ children }) {
 
     saveUsers(updated);
     api.put(`/users/${id}`, shape).catch(() => {});
-    toast.success("User update hoyeche"); // ← notun
+    toast.success("User updated");
   };
 
   // ---------- DELETE ----------
   const deleteUser = (id) => {
     saveUsers(users.filter((u) => u.id !== id));
     api.delete(`/users/${id}`).catch(() => {});
-    toast.success("User delete hoyeche"); // ← notun
+    toast.success("User deleted");
   };
+
   return (
     <UserContext.Provider
       value={{ users, loading, error, addUser, updateUser, deleteUser }}

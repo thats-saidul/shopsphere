@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Menu, LogOut } from "lucide-react";
+import toast from "react-hot-toast";
 import { getUserId, removeToken } from "../utils/auth";
 import { useUsers } from "../context/UserContext";
 import ConfirmModal from "./ConfirmModal";
-import toast from "react-hot-toast";
 
 function Topbar({ onMenuClick }) {
   const navigate = useNavigate();
@@ -13,11 +13,11 @@ function Topbar({ onMenuClick }) {
   const { users } = useUsers();
   const [showLogout, setShowLogout] = useState(false);
 
-  // Search bar shudhu /products page e dekhabo
+  // The search bar is only shown on the /products page
   const isProductsPage = pathname === "/products";
   const search = searchParams.get("search") || "";
 
-  // Token theke pawa id diye users list e login kora user ke khuji
+  // Find the logged-in user in the users list using the id from the token
   const currentUser = users.find((u) => String(u.id) === String(getUserId()));
   const fullName = currentUser
     ? `${currentUser.name?.firstname} ${currentUser.name?.lastname}`
@@ -26,7 +26,7 @@ function Topbar({ onMenuClick }) {
   const handleSearch = (e) => {
     const value = e.target.value;
 
-    // Purono params (category, sort) copy kore shudhu search bodlai
+    // Copy the existing params (category, sort) and only change search
     const params = new URLSearchParams(searchParams);
     if (value) {
       params.set("search", value);
@@ -36,10 +36,10 @@ function Topbar({ onMenuClick }) {
     setSearchParams(params, { replace: true });
   };
 
-    const handleLogout = () => {
+  const handleLogout = () => {
     removeToken();
     navigate("/login");
-    toast.success("Logout Successful"); // ← notun
+    toast.success("Logged out successfully");
   };
 
   return (
@@ -50,7 +50,7 @@ function Topbar({ onMenuClick }) {
           <Menu size={24} />
         </button>
 
-        {/* Search bar: shudhu products page e */}
+        {/* Search bar: only on the products page */}
         {isProductsPage && (
           <div className="flex-1 max-w-xl flex items-center gap-2 bg-page rounded-lg px-3 focus-within:ring-2 focus-within:ring-primary">
             <Search size={18} className="text-muted" />
@@ -64,7 +64,7 @@ function Topbar({ onMenuClick }) {
           </div>
         )}
 
-        {/* Dane: user er naam + Logout */}
+        {/* Right side: user name + logout */}
         <div className="ml-auto flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase">
@@ -88,13 +88,13 @@ function Topbar({ onMenuClick }) {
         </div>
       </header>
 
-      {/* Logout confirm */}
+      {/* Logout confirmation */}
       <ConfirmModal
         open={showLogout}
         danger={false}
-        title="Logout korbe?"
-        message="Abar dhukte hole username ar password lagbe."
-        confirmLabel="Logout"
+        title="Log out?"
+        message="You will need your username and password to sign in again."
+        confirmLabel="Log out"
         onConfirm={handleLogout}
         onCancel={() => setShowLogout(false)}
       />

@@ -10,7 +10,7 @@ function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
-  // Esc chaple modal bondho hobe
+  // Close the modal when Esc is pressed
   useEffect(() => {
     if (!open) return;
 
@@ -22,16 +22,16 @@ function ConfirmModal({
     return () => window.removeEventListener("keydown", handleKey);
   }, [open, onCancel]);
 
-  // open na hole kichu dekhabe na
+  // Show nothing when the modal is not open
   if (!open) return null;
 
   return (
-    // Pichoner kalo parda: ekhane click korle bondho
+    // Dark backdrop: clicking here closes the modal
     <div
       onClick={onCancel}
       className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
     >
-      {/* Modal box: ekhane click korle bondho hobe na */}
+      {/* Modal box: clicking inside does not close it */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl"

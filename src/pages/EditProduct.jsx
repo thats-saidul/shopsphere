@@ -18,12 +18,12 @@ function EditProduct() {
   if (!product) {
     return (
       <div className="bg-white rounded-xl border border-line p-10 text-center">
-        <h1 className="text-xl font-semibold">Product paoa jay ni</h1>
+        <h1 className="text-xl font-semibold">Product not found</h1>
         <Link
           to="/products"
           className="inline-block mt-4 bg-primary hover:bg-primary-dark text-dark font-semibold px-4 py-2 rounded-lg transition"
         >
-          Products e fire jao
+          Back to Products
         </Link>
       </div>
     );
@@ -31,7 +31,7 @@ function EditProduct() {
 
   const handleSubmit = (data) => {
     updateProduct(product.id, data);
-    navigate(`/products/${product.id}`); // save hole details page e jao
+    navigate(`/products/${product.id}`); // go to the details page after saving
   };
 
   return (

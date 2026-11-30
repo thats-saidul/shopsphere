@@ -8,7 +8,7 @@ function AddUser() {
 
   const handleSubmit = (data) => {
     addUser(data);
-    navigate("/users"); // add hole list e jao
+    navigate("/users"); // go back to the list after adding
   };
 
   return (

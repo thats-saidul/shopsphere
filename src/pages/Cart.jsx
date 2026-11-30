@@ -11,13 +11,13 @@ function Cart() {
   const { products } = useProducts();
   const [showClear, setShowClear] = useState(false);
 
-  // Cart er protita item er shathe oi product er full data jure dei
+  // Join every cart item with its full product data
   const rows = cart.items
     .map((item) => ({
       ...item,
       product: products.find((p) => p.id === item.productId),
     }))
-    .filter((row) => row.product); // product delete hoye gele oi row dekhabo na
+    .filter((row) => row.product); // skip items whose product was deleted
 
   const totalItems = rows.reduce((sum, r) => sum + r.quantity, 0);
   const totalPrice = rows.reduce(
@@ -26,9 +26,9 @@ function Cart() {
   );
 
   const handleClear = () => {
-  clearCart();
-  setShowClear(false);
-};
+    clearCart();
+    setShowClear(false);
+  };
 
   if (loading) {
     return (
@@ -42,7 +42,7 @@ function Cart() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold">Cart</h1>
-          <p className="text-muted text-sm">{totalItems} ta item</p>
+          <p className="text-muted text-sm">{totalItems} items</p>
         </div>
 
         {rows.length > 0 && (
@@ -58,16 +58,16 @@ function Cart() {
 
       {error && <p className="text-danger mb-4">{error}</p>}
 
-      {/* Cart faka */}
+      {/* Empty cart */}
       {rows.length === 0 && !error && (
         <div className="bg-white rounded-xl border border-line p-10 text-center">
           <ShoppingCart size={40} className="mx-auto text-muted" />
-          <h2 className="mt-3 text-lg font-semibold">Cart faka</h2>
+          <h2 className="mt-3 text-lg font-semibold">Your cart is empty</h2>
           <Link
             to="/products"
             className="inline-block mt-4 bg-primary hover:bg-primary-dark text-dark font-semibold px-5 py-2.5 rounded-lg transition"
           >
-            Shopping shuru koro
+            Start shopping
           </Link>
         </div>
       )}
@@ -155,10 +155,12 @@ function Cart() {
           </div>
         </div>
       )}
-       <ConfirmModal
+
+      {/* Clear cart confirmation modal */}
+      <ConfirmModal
         open={showClear}
-        title="Cart khali korbe?"
-        message="Cart er sob product muche jabe."
+        title="Clear the cart?"
+        message="All products in your cart will be removed."
         confirmLabel="Clear Cart"
         onConfirm={handleClear}
         onCancel={() => setShowClear(false)}

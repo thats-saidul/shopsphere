@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../api/axios";
 import toast from "react-hot-toast";
+import api from "../api/axios";
 
 const STORAGE_KEY = "products";
 
@@ -13,25 +13,25 @@ export function ProductProvider({ children }) {
 
   useEffect(() => {
     const loadProducts = async () => {
-      // 1. Age localStorage e dekho
+      // 1. Check localStorage first
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
           setProducts(JSON.parse(saved));
           setLoading(false);
-          return;
+          return; // found it, no API call needed
         } catch {
-          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(STORAGE_KEY); // remove corrupted data
         }
       }
 
-      // 2. Na pele API theke ano
+      // 2. Otherwise fetch from the API
       try {
         const res = await api.get("/products");
         setProducts(res.data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
       } catch (err) {
-        setError("Products load kora gelo na. Abar try koro.");
+        setError("Could not load products. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -40,7 +40,7 @@ export function ProductProvider({ children }) {
     loadProducts();
   }, []);
 
-  // State ar localStorage dutoi ek sathe bodlay
+  // Updates the state and localStorage together
   const saveProducts = (list) => {
     setProducts(list);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
@@ -50,15 +50,15 @@ export function ProductProvider({ children }) {
   const addProduct = (data) => {
     const newProduct = {
       ...data,
-      // Sob se boro id + 1 (API er id te vorsa kori na, karon fake API sob somoy ekoi id dey)
+      // Highest id + 1 (the fake API always returns the same id, so we don't use it)
       id: Math.max(0, ...products.map((p) => Number(p.id))) + 1,
       price: Number(data.price),
       rating: { rate: 0, count: 0 },
     };
 
-    saveProducts([newProduct, ...products]);
-    api.post("/products", data).catch(() => {});
-    toast.success("Product added"); // ← notun
+    saveProducts([newProduct, ...products]); // new product goes to the top
+    api.post("/products", data).catch(() => {}); // fake API, ignore errors
+    toast.success("Product added");
   };
 
   // ---------- UPDATE ----------
@@ -67,16 +67,16 @@ export function ProductProvider({ children }) {
       p.id === id ? { ...p, ...data, price: Number(data.price) } : p
     );
 
-   saveProducts(updated);
+    saveProducts(updated);
     api.put(`/products/${id}`, data).catch(() => {});
-    toast.success("Product updated"); // ← notun
+    toast.success("Product updated");
   };
 
   // ---------- DELETE ----------
-   const deleteProduct = (id) => {
+  const deleteProduct = (id) => {
     saveProducts(products.filter((p) => p.id !== id));
     api.delete(`/products/${id}`).catch(() => {});
-    toast.success("Product deleted"); // ← notun
+    toast.success("Product deleted");
   };
 
   return (

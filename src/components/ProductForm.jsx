@@ -10,10 +10,10 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
   const { products } = useProducts();
   const [form, setForm] = useState(initialValues);
 
-  // Ager product gulo theke category list (suggestion er jonno)
+  // Categories from existing products (used as suggestions)
   const categories = [...new Set(products.map((p) => p.category))];
 
-  // Je input e lekha hocche, shudhu seta bodlay
+  // Changes only the field that is being typed in
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -38,7 +38,7 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
             name="title"
             value={form.title}
             onChange={handleChange}
-            placeholder="Product er naam"
+            placeholder="Product name"
             className={inputClass}
             required
           />
@@ -68,7 +68,7 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
               list="category-list"
               value={form.category}
               onChange={handleChange}
-              placeholder="Category lekho ba boro nao"
+              placeholder="Type or pick a category"
               className={inputClass}
               required
             />
@@ -111,7 +111,7 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
             value={form.description}
             onChange={handleChange}
             rows={4}
-            placeholder="Product er bornona"
+            placeholder="Describe the product"
             className={inputClass}
             required
           />

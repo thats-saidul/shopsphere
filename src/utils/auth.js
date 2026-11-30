@@ -6,7 +6,7 @@ export const saveToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const removeToken = () => localStorage.removeItem(TOKEN_KEY);
 
-// Token decode kore user id (sub) ber kore. Na pele null
+// Decode the token and return the user id (sub). Returns null if it fails
 export const getUserId = () => {
   const token = getToken();
   if (!token) return null;
@@ -14,6 +14,6 @@ export const getUserId = () => {
   try {
     return jwtDecode(token).sub;
   } catch {
-    return null; // token vul hole crash na kore
+    return null; // an invalid token should not crash the app
   }
 };

@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import api from "../api/axios";
 import { getUserId } from "../utils/auth";
-import toast from "react-hot-toast";
 
 const CartContext = createContext();
 
-// API er jonno body banay
+// Builds the request body for the API
 const buildBody = (userId, items) => ({
   userId,
   date: new Date().toISOString().split("T")[0],
@@ -14,7 +14,7 @@ const buildBody = (userId, items) => ({
 
 export function CartProvider({ children }) {
   const userId = getUserId();
-  const storageKey = `cart_${userId}`; // protita user er cart alada
+  const storageKey = `cart_${userId}`; // every user has a separate cart
 
   const [cart, setCart] = useState({ id: null, items: [] });
   const [loading, setLoading] = useState(true);
@@ -23,12 +23,12 @@ export function CartProvider({ children }) {
   useEffect(() => {
     const loadCart = async () => {
       if (!userId) {
-        setError("User id paoa jay ni. Abar login koro.");
+        setError("User id not found. Please log in again.");
         setLoading(false);
         return;
       }
 
-      // 1. Age localStorage e dekho
+      // 1. Check localStorage first
       const saved = localStorage.getItem(storageKey);
       if (saved) {
         try {
@@ -40,11 +40,11 @@ export function CartProvider({ children }) {
         }
       }
 
-      // 2. Na pele API theke oi user er cart ano
+      // 2. Otherwise fetch this user's cart from the API
       try {
         const res = await api.get(`/carts/user/${userId}`);
 
-        // User er ekadhik cart thakte pare, sob ke ekta list e jora lagai
+        // A user can have several carts, so merge them into one list
         const merged = {};
         res.data.forEach((c) => {
           c.products.forEach(({ productId, quantity }) => {
@@ -61,7 +61,7 @@ export function CartProvider({ children }) {
         setCart(fresh);
         localStorage.setItem(storageKey, JSON.stringify(fresh));
       } catch (err) {
-        setError("Cart load kora gelo na. Abar try koro.");
+        setError("Could not load the cart. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -70,13 +70,13 @@ export function CartProvider({ children }) {
     loadCart();
   }, []);
 
-  // State ar localStorage dutoi ek sathe bodlay
+  // Updates the state and localStorage together
   const saveCart = (newCart) => {
     setCart(newCart);
     localStorage.setItem(storageKey, JSON.stringify(newCart));
   };
 
-   // ---------- ADD ----------
+  // ---------- ADD ----------
   const addToCart = (productId, quantity = 1) => {
     const exists = cart.items.some((i) => i.productId === productId);
 
@@ -90,7 +90,7 @@ export function CartProvider({ children }) {
 
     saveCart({ ...cart, items });
     api.post("/carts", buildBody(userId, [{ productId, quantity }])).catch(() => {});
-    toast.success("Cart e add hoyeche"); // ← notun
+    toast.success("Added to cart");
   };
 
   // ---------- UPDATE quantity ----------
@@ -105,20 +105,20 @@ export function CartProvider({ children }) {
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
   };
 
-    // ---------- REMOVE ekta product ----------
+  // ---------- REMOVE one product ----------
   const removeItem = (productId) => {
     const items = cart.items.filter((i) => i.productId !== productId);
 
     saveCart({ ...cart, items });
     api.put(`/carts/${cart.id}`, buildBody(userId, items)).catch(() => {});
-    toast.success("Cart removed"); // ← notun
+    toast.success("Removed from cart");
   };
 
-  // ---------- CLEAR puro cart ----------
+  // ---------- CLEAR the whole cart ----------
   const clearCart = () => {
     saveCart({ ...cart, items: [] });
     api.delete(`/carts/${cart.id}`).catch(() => {});
-    toast.success("Cart cleared"); // ← notun
+    toast.success("Cart cleared");
   };
 
   return (

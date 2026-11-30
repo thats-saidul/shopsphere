@@ -5,7 +5,7 @@ import { useUsers } from "../context/UserContext";
 const inputClass =
   "w-full border border-line rounded-lg px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
 
-// Form er field gulo ekhane list kore rakhlam, tarpor loop kore dekhai
+// The form fields are listed here, then rendered with a loop
 const fields = [
   { name: "firstname", label: "First name", type: "text" },
   { name: "lastname", label: "Last name", type: "text" },
@@ -25,13 +25,13 @@ function UserForm({ heading, initialValues, onSubmit, submitLabel, currentId }) 
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setError(""); // lekha shuru korle error muche jabe
+    setError(""); // clear the error when the user starts typing
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Username onno kono user er shathe mile jabe na (nijer ta bade)
+    // The username must not match another user (ignoring the user being edited)
     const taken = users.some(
       (u) =>
         u.username.toLowerCase() === form.username.trim().toLowerCase() &&
@@ -39,7 +39,7 @@ function UserForm({ heading, initialValues, onSubmit, submitLabel, currentId }) 
     );
 
     if (taken) {
-      setError("Ei username ta age thekei ache, onno ekta dao.");
+      setError("This username is already taken. Please choose another one.");
       return;
     }
 
