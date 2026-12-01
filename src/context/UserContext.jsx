@@ -61,14 +61,15 @@ export function UserProvider({ children }) {
   };
 
   // ---------- UPDATE ----------
-  const updateUser = (id, data) => {
+  // message: the toast text (default "User updated")
+  const updateUser = (id, data, message = "User updated") => {
     const shape = toUserShape(data);
 
     setUsers(
       users.map((u) =>
         u.id === id
           ? {
-              ...u,
+              ...u, // keeps extra fields like avatar
               ...shape,
               // keep other nested fields (number, zipcode...) instead of losing them
               name: { ...u.name, ...shape.name },
@@ -78,7 +79,14 @@ export function UserProvider({ children }) {
       )
     );
     api.put(`/users/${id}`, shape).catch(() => {});
-    toast.success("User updated");
+    toast.success(message);
+  };
+
+  // ---------- AVATAR ----------
+  // Saves the profile photo of one user. Pass "" to remove it
+  const setAvatar = (id, avatar, message = "Profile photo updated") => {
+    setUsers(users.map((u) => (u.id === id ? { ...u, avatar } : u)));
+    toast.success(message);
   };
 
   // ---------- DELETE ----------
@@ -90,7 +98,15 @@ export function UserProvider({ children }) {
 
   return (
     <UserContext.Provider
-      value={{ users, loading, error, addUser, updateUser, deleteUser }}
+      value={{
+        users,
+        loading,
+        error,
+        addUser,
+        updateUser,
+        setAvatar,
+        deleteUser,
+      }}
     >
       {children}
     </UserContext.Provider>

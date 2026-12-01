@@ -14,10 +14,16 @@ function useLocalStorage(key, initialValue) {
 
   // Save every change. null means "nothing", so remove the key
   useEffect(() => {
-    if (value === null) {
-      localStorage.removeItem(key);
-    } else {
-      localStorage.setItem(key, JSON.stringify(value));
+    try {
+      if (value === null) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+    } catch (error) {
+      // Most likely the storage is full (about 5 MB per site).
+      // Do not crash the whole app, the value just stays in memory.
+      console.error(`Could not save "${key}" to localStorage:`, error);
     }
   }, [key, value]);
 

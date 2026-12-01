@@ -3,6 +3,7 @@ import {
   Package,
   ShoppingCart,
   Heart,
+  ClipboardList,
   Users,
   ShoppingBag,
   X,
@@ -15,6 +16,7 @@ const links = [
   { to: "/products", label: "Products", icon: Package },
   { to: "/cart", label: "Cart", icon: ShoppingCart },
   { to: "/wishlist", label: "Wishlist", icon: Heart },
+  { to: "/orders", label: "Orders", icon: ClipboardList },
   { to: "/users", label: "Users", icon: Users },
 ];
 

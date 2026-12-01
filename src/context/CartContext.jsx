@@ -100,10 +100,11 @@ export function CartProvider({ children }) {
   };
 
   // ---------- CLEAR the whole cart ----------
-  const clearCart = () => {
+  // silent = true skips the toast (used after placing an order)
+  const clearCart = (silent = false) => {
     setCart({ ...cart, items: [] });
     api.delete(`/carts/${cart.id}`).catch(() => {});
-    toast.success("Cart cleared");
+    if (!silent) toast.success("Cart cleared");
   };
 
   return (

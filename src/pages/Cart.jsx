@@ -139,19 +139,30 @@ function Cart() {
             ))}
           </div>
 
-          {/* Summary */}
-          <div className="bg-white rounded-xl border border-line p-5 lg:sticky lg:top-24">
-            <h2 className="font-semibold mb-4">Order Summary</h2>
+          {/* Right column: Summary box + Checkout button (sticky together) */}
+          <div className="space-y-4 lg:sticky lg:top-24">
+            {/* Summary box */}
+            <div className="bg-white rounded-xl border border-line p-5">
+              <h2 className="font-semibold mb-4">Order Summary</h2>
 
-            <div className="flex justify-between text-sm py-2">
-              <span className="text-muted">Total items</span>
-              <span>{totalItems}</span>
+              <div className="flex justify-between text-sm py-2">
+                <span className="text-muted">Total items</span>
+                <span>{totalItems}</span>
+              </div>
+
+              <div className="flex justify-between py-3 mt-2 border-t border-line text-lg font-bold">
+                <span>Total</span>
+                <span>${totalPrice.toFixed(2)}</span>
+              </div>
             </div>
 
-            <div className="flex justify-between py-3 mt-2 border-t border-line text-lg font-bold">
-              <span>Total</span>
-              <span>${totalPrice.toFixed(2)}</span>
-            </div>
+            {/* Checkout button: outside the box, fixed size */}
+            <Link
+              to="/checkout"
+              className="flex items-center justify-center w-full lg:w-80 h-12 shrink-0 whitespace-nowrap bg-primary hover:bg-primary-dark text-dark font-semibold rounded-lg transition"
+            >
+              Proceed to Checkout
+            </Link>
           </div>
         </div>
       )}

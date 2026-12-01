@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, LogOut, Sun, Moon } from "lucide-react";
 import toast from "react-hot-toast";
 import { getUserId, removeToken } from "../utils/auth";
@@ -7,6 +7,7 @@ import { useUsers } from "../context/UserContext";
 import { useTheme } from "../context/ThemeContext";
 import ConfirmModal from "./ConfirmModal";
 import SearchBox from "./SearchBox";
+import Avatar from "./Avatar";
 
 function Topbar({ onMenuClick }) {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ function Topbar({ onMenuClick }) {
         {/* Search bar: only on the products page */}
         {isProductsPage && <SearchBox />}
 
-        {/* Right side: theme toggle + user name + logout */}
+        {/* Right side: theme toggle + profile link + logout */}
         <div className="ml-auto flex items-center gap-3 md:gap-4">
           <button
             onClick={toggleTheme}
@@ -56,17 +57,20 @@ function Topbar({ onMenuClick }) {
             {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
           </button>
 
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase">
-              {currentUser?.name?.firstname?.[0] ?? "U"}
-            </div>
+          {/* Avatar + name: opens the profile page */}
+          <Link
+            to="/profile"
+            title="My profile"
+            className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-page transition"
+          >
+            <Avatar user={currentUser} />
             <div className="hidden md:block leading-tight">
               <p className="text-sm font-medium capitalize">{fullName}</p>
               {currentUser && (
                 <p className="text-xs text-muted">@{currentUser.username}</p>
               )}
             </div>
-          </div>
+          </Link>
 
           <button
             onClick={() => setShowLogout(true)}

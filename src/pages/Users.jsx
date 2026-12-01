@@ -4,6 +4,7 @@ import { Pencil, Trash2, Plus } from "lucide-react";
 import { useUsers } from "../context/UserContext";
 import { getUserId } from "../utils/auth";
 import ConfirmModal from "../components/ConfirmModal";
+import Avatar from "../components/Avatar";
 
 function Users() {
   const { users, loading, error, deleteUser } = useUsers();
@@ -77,9 +78,7 @@ function Users() {
                     {/* Name + username */}
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-primary text-dark font-bold flex items-center justify-center uppercase shrink-0">
-                          {user.name?.firstname?.[0] ?? "?"}
-                        </div>
+                        <Avatar user={user} />
                         <div>
                           <p className="font-medium capitalize">
                             {user.name?.firstname} {user.name?.lastname}

@@ -6,7 +6,10 @@ import ProductDetails from "./pages/ProductDetails";
 import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
 import Wishlist from "./pages/Wishlist";
+import Profile from "./pages/Profile";
 import Users from "./pages/Users";
 import AddUser from "./pages/AddUser";
 import EditUser from "./pages/EditUser";
@@ -17,6 +20,7 @@ import Layout from "./components/Layout";
 import { ProductProvider } from "./context/ProductContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { OrdersProvider } from "./context/OrdersContext";
 import { UserProvider } from "./context/UserContext";
 
 function App() {
@@ -47,9 +51,11 @@ function App() {
               <ProductProvider>
                 <CartProvider>
                   <WishlistProvider>
-                    <UserProvider>
-                      <Layout />
-                    </UserProvider>
+                    <OrdersProvider>
+                      <UserProvider>
+                        <Layout />
+                      </UserProvider>
+                    </OrdersProvider>
                   </WishlistProvider>
                 </CartProvider>
               </ProductProvider>
@@ -60,7 +66,10 @@ function App() {
             <Route path="/products/:id" element={<ProductDetails />} />
             <Route path="/products/:id/edit" element={<EditProduct />} />
             <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/orders" element={<Orders />} />
             <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/users" element={<Users />} />
             <Route path="/users/add" element={<AddUser />} />
             <Route path="/users/:id/edit" element={<EditUser />} />
