@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
+  LayoutDashboard,
   Package,
   ShoppingCart,
   Heart,
@@ -13,6 +14,7 @@ import { useProducts } from "../context/ProductContext";
 
 // Links shown in the sidebar
 const links = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/products", label: "Products", icon: Package },
   { to: "/cart", label: "Cart", icon: ShoppingCart },
   { to: "/wishlist", label: "Wishlist", icon: Heart },

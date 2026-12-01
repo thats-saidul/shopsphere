@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useProducts } from "../context/ProductContext";
+import ImageUploader from "./ImageUploader";
 
 const inputClass =
   "w-full border border-line rounded-lg px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
@@ -9,6 +10,7 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
   const navigate = useNavigate();
   const { products } = useProducts();
   const [form, setForm] = useState(initialValues);
+  const [imageError, setImageError] = useState("");
 
   // Categories from existing products (used as suggestions)
   const categories = [...new Set(products.map((p) => p.category))];
@@ -18,8 +20,20 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // The image can arrive late (it is resized first), so use the newest form state
+  const handleImageChange = (image) => {
+    setForm((prev) => ({ ...prev, image }));
+    setImageError("");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!form.image) {
+      setImageError("Please add a product image.");
+      return;
+    }
+
     onSubmit({ ...form, title: form.title.trim() });
   };
 
@@ -80,26 +94,12 @@ function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
           </div>
         </div>
 
-        {/* Image URL */}
+        {/* Image: upload, drag & drop, or a link */}
         <div>
-          <label className="block text-sm font-medium mb-1">Image URL</label>
-          <input
-            name="image"
-            type="url"
-            value={form.image}
-            onChange={handleChange}
-            placeholder="https://..."
-            className={inputClass}
-            required
-          />
-          {form.image && (
-            <div className="mt-3 h-32 w-32 border border-line rounded-lg p-2 flex items-center justify-center bg-photo">
-              <img
-                src={form.image}
-                alt="Preview"
-                className="max-h-full object-contain"
-              />
-            </div>
+          <label className="block text-sm font-medium mb-2">Product image</label>
+          <ImageUploader value={form.image} onChange={handleImageChange} />
+          {imageError && (
+            <p className="mt-2 text-sm text-danger">{imageError}</p>
           )}
         </div>
 

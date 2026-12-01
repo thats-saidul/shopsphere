@@ -1,3 +1,27 @@
+// ---------- Validation (used by the profile photo and the product image) ----------
+
+export const ALLOWED_IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+];
+
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+// Returns an error message, or "" when the file is fine
+export const validateImageFile = (file) => {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return "Please choose a PNG, JPG, WEBP or GIF image.";
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    return "This image is too large. The maximum size is 5 MB.";
+  }
+  return "";
+};
+
+// ---------- Resize ----------
+
 // Reads an image file, shrinks it so the longest side is at most `maxSize` px,
 // and returns a small JPEG data URL (safe to keep in localStorage).
 //   square: true  → crops the biggest centered square first (good for avatars)
