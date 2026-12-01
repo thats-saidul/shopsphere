@@ -1,45 +1,74 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUsers } from "../context/UserContext";
+import { inputClass, inputErrorClass } from "../utils/formStyles";
+import FormField from "./FormField";
 
-const inputClass =
-  "w-full border border-line rounded-lg px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
-// The form fields are listed here, then rendered with a loop
+// The form fields, in screen order. Set required to false to make a field optional
 const fields = [
-  { name: "firstname", label: "First name", type: "text" },
-  { name: "lastname", label: "Last name", type: "text" },
-  { name: "username", label: "Username", type: "text" },
-  { name: "email", label: "Email", type: "email" },
-  { name: "password", label: "Password", type: "password" },
-  { name: "phone", label: "Phone", type: "text" },
-  { name: "city", label: "City", type: "text" },
-  { name: "street", label: "Street", type: "text" },
+  { name: "firstname", label: "First name", type: "text", required: true },
+  { name: "lastname", label: "Last name", type: "text", required: true },
+  { name: "username", label: "Username", type: "text", required: true },
+  { name: "email", label: "Email", type: "email", required: true },
+  { name: "password", label: "Password", type: "password", required: true },
+  { name: "phone", label: "Phone", type: "text", required: true },
+  { name: "city", label: "City", type: "text", required: true },
+  { name: "street", label: "Street", type: "text", required: true },
 ];
 
 function UserForm({ heading, initialValues, onSubmit, submitLabel, currentId }) {
   const navigate = useNavigate();
   const { users } = useUsers();
   const [form, setForm] = useState(initialValues);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({}); // { fieldName: "message" }
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setError(""); // clear the error when the user starts typing
+    // The user is fixing this field, so hide its message
+    setErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+  };
+
+  // Checks everything and returns { fieldName: "message" } (empty when all is fine)
+  const validate = () => {
+    const next = {};
+
+    fields.forEach(({ name, label, required }) => {
+      if (required && !String(form[name]).trim()) {
+        next[name] = `${label} is required.`;
+      }
+    });
+
+    if (form.email.trim() && !EMAIL_PATTERN.test(form.email.trim())) {
+      next.email = "Enter a valid email address.";
+    }
+
+    // The username must not match another user (ignoring the user being edited)
+    if (
+      form.username.trim() &&
+      users.some(
+        (u) =>
+          u.username.toLowerCase() === form.username.trim().toLowerCase() &&
+          u.id !== currentId
+      )
+    ) {
+      next.username = "This username is already taken.";
+    }
+
+    return next;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // The username must not match another user (ignoring the user being edited)
-    const taken = users.some(
-      (u) =>
-        u.username.toLowerCase() === form.username.trim().toLowerCase() &&
-        u.id !== currentId
-    );
+    const found = validate();
+    setErrors(found);
 
-    if (taken) {
-      setError("This username is already taken. Please choose another one.");
+    // Stop at the first invalid field and put the cursor there
+    const firstInvalid = fields.find(({ name }) => found[name]);
+    if (firstInvalid) {
+      document.getElementById(firstInvalid.name)?.focus();
       return;
     }
 
@@ -48,29 +77,39 @@ function UserForm({ heading, initialValues, onSubmit, submitLabel, currentId }) 
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold mb-6">{heading}</h1>
+      <h1 className="text-2xl font-bold mb-1">{heading}</h1>
+      <p className="text-sm text-muted mb-6">
+        Fields marked with <span className="text-danger">*</span> are required.
+      </p>
 
+      {/* noValidate: the browser popups are off, we show our own messages */}
       <form
+        noValidate
         onSubmit={handleSubmit}
         className="bg-white rounded-xl border border-line p-6 space-y-5"
       >
         <div className="grid sm:grid-cols-2 gap-5">
-          {fields.map(({ name, label, type }) => (
-            <div key={name}>
-              <label className="block text-sm font-medium mb-1">{label}</label>
+          {fields.map(({ name, label, type, required }) => (
+            <FormField
+              key={name}
+              label={label}
+              htmlFor={name}
+              required={required}
+              error={errors[name]}
+            >
               <input
+                id={name}
                 name={name}
                 type={type}
                 value={form[name]}
                 onChange={handleChange}
-                className={inputClass}
-                required
+                className={errors[name] ? inputErrorClass : inputClass}
+                aria-invalid={!!errors[name]}
+                required={required}
               />
-            </div>
+            </FormField>
           ))}
         </div>
-
-        {error && <p className="text-danger text-sm">{error}</p>}
 
         <div className="flex gap-3">
           <button
