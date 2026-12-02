@@ -8,12 +8,9 @@ const inputClass =
 
 function ProductForm({ heading, initialValues, onSubmit, submitLabel }) {
   const navigate = useNavigate();
-  const { products } = useProducts();
+  const { categories } = useProducts(); // categories: managed by the admin
   const [form, setForm] = useState(initialValues);
   const [imageError, setImageError] = useState("");
-
-  // Categories from existing products (used as suggestions)
-  const categories = [...new Set(products.map((p) => p.category))];
 
   // Changes only the field that is being typed in
   const handleChange = (e) => {

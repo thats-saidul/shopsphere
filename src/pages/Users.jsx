@@ -1,13 +1,24 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Mail, MapPin, Pencil, Phone, Plus, Trash2 } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import { useUsers } from "../context/UserContext";
-import { getUserId } from "../utils/auth";
+import { getUserId, isAdminUser } from "../utils/auth";
 import Avatar from "../components/Avatar";
 import ConfirmModal from "../components/ConfirmModal";
+import Pagination from "../components/Pagination";
 
-// Avatar + name + @username (+ "You" badge). Used by the table and the cards
-function UserIdentity({ user, isMe }) {
+const PAGE_SIZE = 6; // users per page
+
+// Avatar + name + @username + role badge (Admin / User). Used by the table and the cards
+function UserIdentity({ user }) {
   return (
     // min-w-0 lets the long text shrink and truncate instead of overflowing
     <div className="flex items-center gap-3 min-w-0">
@@ -15,9 +26,14 @@ function UserIdentity({ user, isMe }) {
       <div className="min-w-0">
         <p className="font-medium capitalize truncate">
           {user.name?.firstname} {user.name?.lastname}
-          {isMe && (
-            <span className="ml-2 text-xs bg-dark text-white px-2 py-0.5 rounded-full normal-case">
-              You
+          {isAdminUser(user) ? (
+            <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-semibold bg-dark text-primary px-2 py-0.5 rounded-full normal-case">
+              <ShieldCheck size={12} />
+              Admin
+            </span>
+          ) : (
+            <span className="ml-2 align-middle text-xs bg-page text-muted border border-line px-2 py-0.5 rounded-full normal-case">
+              User
             </span>
           )}
         </p>
@@ -54,6 +70,25 @@ function Users() {
   const { users, loading, error, deleteUser } = useUsers();
   const myId = String(getUserId()); // the logged-in user
   const [userToDelete, setUserToDelete] = useState(null); // the user waiting for delete confirmation
+
+  // ---------- Pagination ----------
+  // The page number lives in the URL (?page=2), so it survives going to Edit and back
+  const [searchParams, setSearchParams] = useSearchParams();
+  const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
+
+  // Keep the page between 1 and totalPages (e.g. after deleting the last user of a page)
+  const page = Math.min(
+    Math.max(1, Number(searchParams.get("page")) || 1),
+    totalPages
+  );
+
+  // Only the users of the current page
+  const visibleUsers = users.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const goToPage = (newPage) => {
+    setSearchParams({ page: newPage });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleConfirmDelete = () => {
     // Safety check: never delete the logged-in user, even if the button was bypassed
@@ -102,7 +137,7 @@ function Users() {
         <>
           {/* Cards: shown below 1024px (the sidebar takes 256px, so a table needs more room) */}
           <div className="grid sm:grid-cols-2 gap-4 lg:hidden">
-            {users.map((user) => {
+            {visibleUsers.map((user) => {
               const isMe = String(user.id) === myId;
 
               return (
@@ -111,7 +146,7 @@ function Users() {
                   className="bg-white rounded-xl border border-line p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <UserIdentity user={user} isMe={isMe} />
+                    <UserIdentity user={user} />
                     <UserActions
                       user={user}
                       isMe={isMe}
@@ -154,13 +189,13 @@ function Users() {
               </thead>
 
               <tbody>
-                {users.map((user) => {
+                {visibleUsers.map((user) => {
                   const isMe = String(user.id) === myId;
 
                   return (
                     <tr key={user.id} className="border-t border-line">
                       <td className="px-4 py-3">
-                        <UserIdentity user={user} isMe={isMe} />
+                        <UserIdentity user={user} />
                       </td>
                       <td className="px-4 py-3">{user.email}</td>
                       <td className="px-4 py-3">{user.phone}</td>
@@ -180,6 +215,14 @@ function Users() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={users.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={goToPage}
+          />
         </>
       )}
 

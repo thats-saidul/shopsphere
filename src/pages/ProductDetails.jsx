@@ -16,12 +16,17 @@ import ProductCard from "../components/ProductCard";
 import ZoomImage from "../components/ZoomImage";
 import ConfirmModal from "../components/ConfirmModal";
 import WishlistButton from "../components/WishlistButton";
+import CouponBox from "../components/CouponBox";
+import RecentlyViewedSection from "../components/RecentlyViewedSection";
+import { useRecentlyViewed } from "../context/RecentlyViewedContext";
+import { getDiscount, getFinalPrice } from "../utils/pricing";
 
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading, deleteProduct } = useProducts();
   const { addToCart } = useCart();
+  const { addViewed } = useRecentlyViewed();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
@@ -31,6 +36,14 @@ function ProductDetails() {
     setQuantity(1);
     window.scrollTo({ top: 0 });
   }, [id]);
+
+  // Save this product to "Recently viewed" (once the products are loaded)
+  useEffect(() => {
+    if (loading) return;
+    const viewedProduct = products.find((p) => String(p.id) === id);
+    if (viewedProduct) addViewed(viewedProduct.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, loading]);
 
   // Loading
   if (loading) {
@@ -59,6 +72,8 @@ function ProductDetails() {
 
   const { title, price, category, image, description, rating } = product;
   const rate = rating?.rate ?? 0;
+  const discount = getDiscount(product);
+  const finalPrice = getFinalPrice(product);
 
   // Other products from the same category (excluding this one), max 4
   const related = products
@@ -147,10 +162,25 @@ function ProductDetails() {
             </span>
           </div>
 
-          {/* Price */}
-          <p className="mt-5 pt-5 border-t border-line text-3xl font-bold">
-            ${Number(price).toFixed(2)}
-          </p>
+          {/* Price (+ old price and badge when there is a discount) */}
+          <div className="mt-5 pt-5 border-t border-line flex flex-wrap items-center gap-3">
+            <p className="text-3xl font-bold">${finalPrice.toFixed(2)}</p>
+            {discount > 0 && (
+              <>
+                <p className="text-lg text-muted line-through">
+                  ${Number(price).toFixed(2)}
+                </p>
+                <span className="bg-danger text-white text-sm font-bold px-2.5 py-1 rounded-md">
+                  -{discount}%
+                </span>
+              </>
+            )}
+          </div>
+          {discount > 0 && (
+            <p className="mt-1 text-sm text-success font-medium">
+              You save ${(Number(price) - finalPrice).toFixed(2)}
+            </p>
+          )}
 
           {/* Quantity */}
           <div className="mt-6 flex items-center gap-4">
@@ -188,6 +218,9 @@ function ProductDetails() {
             />
           </div>
           {/* ↑ closes the "Add to Cart + Wishlist" wrapper (this was missing) */}
+
+          {/* Coupon: applied to the whole cart */}
+          <CouponBox className="mt-6" />
         </div>
         {/* ↑ closes the Info div */}
       </div>
@@ -227,6 +260,11 @@ function ProductDetails() {
           </div>
         </div>
       )}
+
+      {/* Recently viewed (without the product on this page) */}
+      <div className="mt-8">
+        <RecentlyViewedSection excludeId={product.id} />
+      </div>
 
       {/* Delete confirmation modal */}
       <ConfirmModal

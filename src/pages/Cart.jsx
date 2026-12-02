@@ -4,9 +4,12 @@ import { Minus, Plus, Trash2, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductContext";
 import ConfirmModal from "../components/ConfirmModal";
+import CouponBox from "../components/CouponBox";
+import PriceSummary from "../components/PriceSummary";
+import { getCartTotals, getFinalPrice } from "../utils/pricing";
 
 function Cart() {
-  const { cart, loading, error, updateQuantity, removeItem, clearCart } =
+  const { cart, loading, error, updateQuantity, removeItem, clearCart, coupon } =
     useCart();
   const { products } = useProducts();
   const [showClear, setShowClear] = useState(false);
@@ -20,10 +23,8 @@ function Cart() {
     .filter((row) => row.product); // skip items whose product was deleted
 
   const totalItems = rows.reduce((sum, r) => sum + r.quantity, 0);
-  const totalPrice = rows.reduce(
-    (sum, r) => sum + Number(r.product.price) * r.quantity,
-    0
-  );
+  // Price, product discounts, coupon discount and final total
+  const totals = getCartTotals(rows, coupon);
 
   const handleClear = () => {
     clearCart();
@@ -98,8 +99,14 @@ function Cart() {
                   <p className="text-sm text-muted capitalize">
                     {product.category}
                   </p>
+                  {/* Discounted price (+ old price crossed out) */}
                   <p className="mt-1 font-semibold">
-                    ${Number(product.price).toFixed(2)}
+                    ${getFinalPrice(product).toFixed(2)}
+                    {getFinalPrice(product) < Number(product.price) && (
+                      <span className="ml-2 text-sm font-normal text-muted line-through">
+                        ${Number(product.price).toFixed(2)}
+                      </span>
+                    )}
                   </p>
                 </div>
 
@@ -124,7 +131,7 @@ function Cart() {
 
                 {/* Subtotal */}
                 <p className="w-24 text-right font-bold">
-                  ${(Number(product.price) * quantity).toFixed(2)}
+                  ${(getFinalPrice(product) * quantity).toFixed(2)}
                 </p>
 
                 {/* Remove */}
@@ -139,22 +146,21 @@ function Cart() {
             ))}
           </div>
 
-          {/* Right column: Summary box + Checkout button (sticky together) */}
+          {/* Right column: Summary box + Coupon + Checkout button (sticky together) */}
           <div className="space-y-4 lg:sticky lg:top-24">
             {/* Summary box */}
             <div className="bg-white rounded-xl border border-line p-5">
               <h2 className="font-semibold mb-4">Order Summary</h2>
 
-              <div className="flex justify-between text-sm py-2">
-                <span className="text-muted">Total items</span>
-                <span>{totalItems}</span>
-              </div>
-
-              <div className="flex justify-between py-3 mt-2 border-t border-line text-lg font-bold">
-                <span>Total</span>
-                <span>${totalPrice.toFixed(2)}</span>
-              </div>
+              <PriceSummary
+                totals={totals}
+                totalItems={totalItems}
+                coupon={coupon}
+              />
             </div>
+
+            {/* Coupon can also be applied or removed from the cart */}
+            <CouponBox />
 
             {/* Checkout button: outside the box, fixed size */}
             <Link

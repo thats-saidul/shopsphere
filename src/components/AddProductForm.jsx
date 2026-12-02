@@ -16,12 +16,9 @@ const emptyForm = {
 
 function AddProductForm() {
   const navigate = useNavigate();
-  const { products, addProduct } = useProducts();
+  const { categories, addProduct } = useProducts(); // categories: managed by the admin
   const [form, setForm] = useState(emptyForm);
   const [imageError, setImageError] = useState("");
-
-  // Categories from existing products (used as suggestions)
-  const categories = [...new Set(products.map((p) => p.category))];
 
   // Changes only the field that is being typed in
   const handleChange = (e) => {

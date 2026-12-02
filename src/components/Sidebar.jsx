@@ -1,7 +1,9 @@
-import { Link, NavLink } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
+  History,
   ShoppingCart,
   Heart,
   ClipboardList,
@@ -10,30 +12,64 @@ import {
   Sun,
   Moon,
   X,
+  LogOut,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductContext";
 import { useTheme } from "../context/ThemeContext";
+import { useRecentlyViewed } from "../context/RecentlyViewedContext";
+import { isAdmin, removeToken } from "../utils/auth";
+import ConfirmModal from "./ConfirmModal";
 
-// Links shown in the sidebar
+// Links shown in the sidebar. adminOnly: hidden for customers
 const links = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  {
+    to: "/dashboard",
+    label: "Admin Dashboard",
+    icon: LayoutDashboard,
+    adminOnly: true,
+  },
   { to: "/products", label: "Products", icon: Package },
+  { to: "/recently-viewed", label: "Recently Viewed", icon: History },
   { to: "/cart", label: "Cart", icon: ShoppingCart },
   { to: "/wishlist", label: "Wishlist", icon: Heart },
   { to: "/orders", label: "Orders", icon: ClipboardList },
-  { to: "/users", label: "Users", icon: Users },
+  { to: "/users", label: "Users", icon: Users, adminOnly: true },
 ];
 
 function Sidebar({ open, onClose }) {
+  const navigate = useNavigate();
   const { cart } = useCart();
   const { products } = useProducts();
-  const { theme, toggleTheme } = useTheme(); 
+  const { theme, toggleTheme } = useTheme();
+  const { viewed } = useRecentlyViewed();
+  const admin = isAdmin();
+  const [showLogout, setShowLogout] = useState(false);
 
   // Total items in the cart (with quantity). Items whose product was deleted are ignored
   const cartCount = cart.items
     .filter((i) => products.some((p) => p.id === i.productId))
     .reduce((sum, i) => sum + i.quantity, 0);
+
+  // Recently viewed products that still exist
+  const viewedCount = viewed.filter((v) =>
+    products.some((p) => p.id === v.id)
+  ).length;
+
+  // Number badge for some links (0 = no badge)
+  const badges = { "/cart": cartCount, "/recently-viewed": viewedCount };
+
+  // Customers don't see the admin links
+  const visibleLinks = links.filter((link) => admin || !link.adminOnly);
+
+  const handleLogout = () => {
+    removeToken();
+    setShowLogout(false);
+    onClose();
+    navigate("/login");
+    toast.success("Logged out successfully");
+  };
 
   return (
     <>
@@ -70,14 +106,12 @@ function Sidebar({ open, onClose }) {
             <button onClick={onClose} className="md:hidden p-2 text-white/70">
               <X size={22} />
             </button>
-
-            
           </div>
         </div>
 
         {/* Nav links */}
-        <nav className="flex-1 p-4 space-y-2">
-          {links.map(({ to, label, icon: Icon }) => (
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+          {visibleLinks.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -95,14 +129,14 @@ function Sidebar({ open, onClose }) {
                   <Icon size={20} />
                   {label}
 
-                  {/* Badge only on the Cart link, only when it has items */}
-                  {to === "/cart" && cartCount > 0 && (
+                  {/* Number badge (Cart, Recently Viewed), only when > 0 */}
+                  {badges[to] > 0 && (
                     <span
                       className={`ml-auto min-w-6 text-center text-xs font-bold px-1.5 py-0.5 rounded-full ${
                         isActive ? "bg-dark text-white" : "bg-primary text-dark"
                       }`}
                     >
-                      {cartCount > 99 ? "99+" : cartCount}
+                      {badges[to] > 99 ? "99+" : badges[to]}
                     </span>
                   )}
                 </>
@@ -110,7 +144,29 @@ function Sidebar({ open, onClose }) {
             </NavLink>
           ))}
         </nav>
+
+        {/* Logout: always at the bottom of the sidebar */}
+        <div className="p-4 border-t border-white/10">
+          <button
+            onClick={() => setShowLogout(true)}
+            className="w-full flex items-center justify-center gap-2 bg-dark hover:bg-dark-soft text-white font-medium px-4 py-2 rounded-lg transition"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
       </aside>
+
+      {/* Logout confirmation (outside the sidebar, so it covers the whole screen) */}
+      <ConfirmModal
+        open={showLogout}
+        danger={false}
+        title="Log out?"
+        message="You will need your username and password to sign in again."
+        confirmLabel="Log out"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogout(false)}
+      />
     </>
   );
 }

@@ -89,6 +89,20 @@ export function UserProvider({ children }) {
     toast.success(message);
   };
 
+  // ---------- BLOCK / UNBLOCK ----------
+  // A blocked user cannot log in (checked on the Login page)
+  const toggleBlockUser = (id) => {
+    const target = users.find((u) => u.id === id);
+    if (!target) return;
+
+    setUsers(users.map((u) => (u.id === id ? { ...u, blocked: !u.blocked } : u)));
+    toast.success(
+      target.blocked
+        ? `@${target.username} unblocked`
+        : `@${target.username} blocked`
+    );
+  };
+
   // ---------- DELETE ----------
   const deleteUser = (id) => {
     setUsers(users.filter((u) => u.id !== id));
@@ -105,6 +119,7 @@ export function UserProvider({ children }) {
         addUser,
         updateUser,
         setAvatar,
+        toggleBlockUser,
         deleteUser,
       }}
     >

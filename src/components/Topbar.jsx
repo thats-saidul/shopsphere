@@ -1,20 +1,16 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, LogOut, Sun, Moon } from "lucide-react";
-import toast from "react-hot-toast";
-import { getUserId, removeToken } from "../utils/auth";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, ShieldCheck } from "lucide-react";
+import { getUserId, isAdmin } from "../utils/auth";
 import { useUsers } from "../context/UserContext";
-import { useTheme } from "../context/ThemeContext";
-import ConfirmModal from "./ConfirmModal";
 import SearchBox from "./SearchBox";
 import Avatar from "./Avatar";
+import AboutMenu from "./AboutMenu";
+import NotificationBell from "./NotificationBell";
 
 function Topbar({ onMenuClick }) {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const { users } = useUsers();
-  const { theme, toggleTheme } = useTheme();
-  const [showLogout, setShowLogout] = useState(false);
+  const admin = isAdmin();
 
   // The search bar is only shown on the /products page
   const isProductsPage = pathname === "/products";
@@ -24,12 +20,6 @@ function Topbar({ onMenuClick }) {
   const fullName = currentUser
     ? `${currentUser.name?.firstname} ${currentUser.name?.lastname}`
     : "User";
-
-  const handleLogout = () => {
-    removeToken();
-    navigate("/login");
-    toast.success("Logged out successfully");
-  };
 
   return (
     <>
@@ -45,9 +35,13 @@ function Topbar({ onMenuClick }) {
         {/* Search bar: only on the products page */}
         {isProductsPage && <SearchBox />}
 
-        {/* Right side: theme toggle + profile link + logout */}
+        {/* Right side: About menu + notifications + profile link (Logout is in the sidebar) */}
         <div className="ml-auto flex items-center gap-3 md:gap-4">
-          
+          {/* "About ShopSphere": opens on mouse over */}
+          <AboutMenu />
+
+          {/* Bell: order updates and deals */}
+          <NotificationBell />
 
           {/* Avatar + name: opens the profile page */}
           <Link
@@ -58,32 +52,19 @@ function Topbar({ onMenuClick }) {
             <Avatar user={currentUser} />
             <div className="hidden md:block leading-tight">
               <p className="text-sm font-medium capitalize">{fullName}</p>
-              {currentUser && (
-                <p className="text-xs text-muted">@{currentUser.username}</p>
+              {/* Role under the name (instead of the username) */}
+              {admin ? (
+                <p className="flex items-center gap-1 text-xs font-semibold text-primary-dark">
+                  <ShieldCheck size={12} />
+                  Admin
+                </p>
+              ) : (
+                <p className="text-xs text-muted">User</p>
               )}
             </div>
           </Link>
-
-          <button
-            onClick={() => setShowLogout(true)}
-            className="flex items-center gap-2 bg-dark hover:bg-dark-soft text-white font-medium px-4 py-2 rounded-lg transition"
-          >
-            <LogOut size={18} />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
         </div>
       </header>
-
-      {/* Logout confirmation */}
-      <ConfirmModal
-        open={showLogout}
-        danger={false}
-        title="Log out?"
-        message="You will need your username and password to sign in again."
-        confirmLabel="Log out"
-        onConfirm={handleLogout}
-        onCancel={() => setShowLogout(false)}
-      />
     </>
   );
 }

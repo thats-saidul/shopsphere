@@ -6,6 +6,8 @@ import { useProducts } from "../context/ProductContext";
 import { useUsers } from "../context/UserContext";
 import { useOrders } from "../context/OrdersContext";
 import { getUserId } from "../utils/auth";
+import PriceSummary from "../components/PriceSummary";
+import { getCartTotals, getFinalPrice } from "../utils/pricing";
 
 const inputClass =
   "w-full border border-line rounded-lg px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
@@ -20,8 +22,8 @@ const capitalize = (text = "") => text.replace(/\b\w/g, (c) => c.toUpperCase());
 
 function Checkout() {
   const navigate = useNavigate();
-  const { cart, loading, clearCart } = useCart();
-  const { products } = useProducts();
+  const { cart, loading, clearCart, coupon } = useCart();
+  const { products, reduceStock } = useProducts();
   const { users } = useUsers();
   const { placeOrder } = useOrders();
 
@@ -47,10 +49,8 @@ function Checkout() {
     .filter((row) => row.product);
 
   const totalItems = rows.reduce((sum, r) => sum + r.quantity, 0);
-  const totalPrice = rows.reduce(
-    (sum, r) => sum + Number(r.product.price) * r.quantity,
-    0
-  );
+  // Price, product discounts, coupon discount and final total
+  const totals = getCartTotals(rows, coupon);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -65,7 +65,7 @@ function Checkout() {
       items: rows.map(({ quantity, product }) => ({
         productId: product.id,
         title: product.title,
-        price: Number(product.price),
+        price: getFinalPrice(product), // price after the product discount
         image: product.image,
         quantity,
       })),
@@ -76,7 +76,17 @@ function Checkout() {
         address: form.address.trim(),
       },
       payment,
+      // Only saved when the coupon really took money off
+      coupon:
+        totals.couponDiscount > 0
+          ? { code: coupon.code, discount: totals.couponDiscount }
+          : null,
     });
+
+    // Take the bought items out of the stock (Inventory)
+    reduceStock(
+      rows.map(({ quantity, product }) => ({ productId: product.id, quantity }))
+    );
 
     clearCart(true); // silent: no "Cart cleared" toast
     navigate("/orders");
@@ -207,24 +217,23 @@ function Checkout() {
                     {product.title}
                   </p>
                   <p className="text-xs text-muted">
-                    {quantity} × ${Number(product.price).toFixed(2)}
+                    {quantity} × ${getFinalPrice(product).toFixed(2)}
                   </p>
                 </div>
                 <p className="text-sm font-semibold">
-                  ${(Number(product.price) * quantity).toFixed(2)}
+                  ${(getFinalPrice(product) * quantity).toFixed(2)}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="flex justify-between text-sm py-2 mt-4 border-t border-line">
-            <span className="text-muted">Total items</span>
-            <span>{totalItems}</span>
-          </div>
-
-          <div className="flex justify-between py-3 border-t border-line text-lg font-bold">
-            <span>Total</span>
-            <span>${totalPrice.toFixed(2)}</span>
+          {/* Price, discounts, coupon and total */}
+          <div className="mt-4 pt-2 border-t border-line">
+            <PriceSummary
+              totals={totals}
+              totalItems={totalItems}
+              coupon={coupon}
+            />
           </div>
 
           {/* Outside the <form>, so it points to the form with the form attribute */}

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Plus, X } from "lucide-react";
 import { useProducts } from "../context/ProductContext";
 import ProductCard from "../components/ProductCard";
+import RecommendedSection from "../components/RecommendedSection";
 
 // Sort options. "default" means no sorting (keep the list order)
 const sortOptions = [
@@ -98,7 +99,16 @@ function Products() {
           Add Product
         </Link>
       </div>
-            {/* Active search */}
+
+      {/* Suggestions: hidden while searching, so the results come first */}
+      {!loading && !searchLabel && products.length > 0 && (
+        <>
+          <RecommendedSection />
+          <h2 className="text-lg font-semibold mb-4">All products</h2>
+        </>
+      )}
+
+      {/* Active search */}
       {searchLabel && (
         <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Showing results for</span>

@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import api from "../api/axios";
 import { getUserId } from "../utils/auth";
 import useLocalStorage from "../hooks/useLocalStorage";
+import { useCoupons } from "./CouponContext";
 
 const CartContext = createContext();
 
@@ -15,10 +16,15 @@ const buildBody = (userId, items) => ({
 
 export function CartProvider({ children }) {
   const userId = getUserId();
+  const { findCoupon } = useCoupons(); // the coupons the admin created
 
   // Every user has a separate cart. null = nothing saved yet
   const [savedCart, setCart] = useLocalStorage(`cart_${userId}`, null);
   const cart = savedCart ?? { id: null, items: [] }; // pages always get a cart object
+  
+  // The applied coupon code (e.g. "SAVE10"), saved per user. null = no coupon
+  const [couponCode, setCouponCode] = useLocalStorage(`coupon_${userId}`, null);
+  const coupon = couponCode ? findCoupon(couponCode) : null;
 
   const [loading, setLoading] = useState(savedCart === null);
   const [error, setError] = useState("");
@@ -99,15 +105,32 @@ export function CartProvider({ children }) {
     toast.success("Removed from cart");
   };
 
-  // ---------- CLEAR the whole cart ----------
+    // ---------- CLEAR the whole cart ----------
   // silent = true skips the toast (used after placing an order)
   const clearCart = (silent = false) => {
     setCart({ ...cart, items: [] });
+    setCouponCode(null); // an empty cart does not keep the coupon
     api.delete(`/carts/${cart.id}`).catch(() => {});
     if (!silent) toast.success("Cart cleared");
   };
 
-  return (
+  // ---------- COUPON ----------
+  // Returns true if the code is valid, so the input can show an error otherwise
+  const applyCoupon = (code) => {
+    const found = findCoupon(code);
+    if (!found) return false;
+
+    setCouponCode(found.code);
+    toast.success(`Coupon ${found.code} applied`);
+    return true;
+  };
+
+  const removeCoupon = () => {
+    setCouponCode(null);
+    toast.success("Coupon removed");
+  };
+
+    return (
     <CartContext.Provider
       value={{
         cart,
@@ -117,6 +140,9 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeItem,
         clearCart,
+        coupon,
+        applyCoupon,
+        removeCoupon,
       }}
     >
       {children}

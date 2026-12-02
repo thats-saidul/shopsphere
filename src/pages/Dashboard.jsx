@@ -22,6 +22,7 @@ import {
 import { useProducts } from "../context/ProductContext";
 import { useUsers } from "../context/UserContext";
 import { useOrders } from "../context/OrdersContext";
+import { getStatusStyle, getTracking } from "../utils/tracking";
 
 // Colors for the donut slices (they work in both light and dark mode)
 const COLORS = ["#ffc20e", "#3b82f6", "#10b981", "#f43f5e", "#8b5cf6", "#f97316"];
@@ -106,7 +107,9 @@ function Dashboard() {
   }
 
   // 1. Numbers
-  const totalSpent = orders.reduce((sum, o) => sum + o.total, 0);
+    // Cancelled orders do not count as spending
+  const paidOrders = orders.filter((o) => o.status !== "Cancelled");
+  const totalSpent = paidOrders.reduce((sum, o) => sum + o.total, 0);
 
   // 2. Per category: how many products and the average price
   const categories = [...new Set(products.map((p) => p.category))];
@@ -122,7 +125,7 @@ function Dashboard() {
   });
 
   // 3. My spending per day (the last 10 days that have orders)
-  const perDay = orders.reduce((acc, order) => {
+    const perDay = paidOrders.reduce((acc, order) => {
     const day = new Date(order.date).toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
     acc[day] = (acc[day] ?? 0) + order.total;
     return acc;
@@ -360,8 +363,10 @@ function Dashboard() {
                         · {itemCount} items
                       </p>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/20 text-dark dark:text-primary">
-                      {order.status}
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full ${getStatusStyle(getTracking(order).statusKey)}`}
+                    >
+                      {getTracking(order).statusLabel}
                     </span>
                     <p className="w-20 text-right text-sm font-semibold">
                       {money(order.total)}
