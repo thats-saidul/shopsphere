@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
@@ -7,10 +7,13 @@ import {
   ClipboardList,
   Users,
   ShoppingBag,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductContext";
+import { useTheme } from "../context/ThemeContext";
 
 // Links shown in the sidebar
 const links = [
@@ -25,6 +28,7 @@ const links = [
 function Sidebar({ open, onClose }) {
   const { cart } = useCart();
   const { products } = useProducts();
+  const { theme, toggleTheme } = useTheme(); 
 
   // Total items in the cart (with quantity). Items whose product was deleted are ignored
   const cartCount = cart.items
@@ -47,15 +51,28 @@ function Sidebar({ open, onClose }) {
       >
         {/* Logo */}
         <div className="flex items-center justify-between px-5 h-16 border-b border-white/10">
-          <div className="flex items-center gap-2">
+          <Link to="/products" onClick={onClose} className="flex items-center gap-2">
             <div className="bg-primary p-1.5 rounded-lg">
               <ShoppingBag size={20} className="text-dark" />
             </div>
             <span className="text-lg font-bold">ShopSphere</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              className="p-2 rounded-lg text-white/70 hover:bg-dark-soft hover:text-white transition"
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button onClick={onClose} className="md:hidden p-2 text-white/70">
+              <X size={22} />
+            </button>
+
+            
           </div>
-          <button onClick={onClose} className="md:hidden text-white/70">
-            <X size={22} />
-          </button>
         </div>
 
         {/* Nav links */}

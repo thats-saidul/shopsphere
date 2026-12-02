@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useProducts } from "../context/ProductContext";
 import ProductCard from "../components/ProductCard";
 
@@ -24,6 +24,7 @@ function Products() {
 
   // Read the filters from the URL
   const search = (searchParams.get("search") || "").trim().toLowerCase();
+  const searchLabel = (searchParams.get("search") || "").trim();
   const category = searchParams.get("category") || "all";
   const sort = searchParams.get("sort") || "default";
   const minInput = searchParams.get("minPrice") || "";
@@ -97,6 +98,22 @@ function Products() {
           Add Product
         </Link>
       </div>
+            {/* Active search */}
+      {searchLabel && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">Showing results for</span>
+          <span className="inline-flex items-center gap-1.5 bg-primary/20 text-dark dark:text-primary font-medium px-3 py-1 rounded-full">
+            {`"${searchLabel}"`}
+            <button
+              onClick={() => updateParam("search", "", "")}
+              aria-label="Clear search"
+              className="hover:opacity-70"
+            >
+              <X size={14} />
+            </button>
+          </span>
+        </div>
+      )}
 
       {/* Filter bar */}
       {!loading && products.length > 0 && (
@@ -187,9 +204,15 @@ function Products() {
         </div>
       )}
 
-      {/* No product matched */}
       {!loading && !error && visible.length === 0 && (
-        <p className="text-muted">No products found.</p>
+        <div className="bg-white rounded-xl border border-line p-10 text-center">
+          <h2 className="text-lg font-semibold">Product not found</h2>
+          <p className="mt-1 text-sm text-muted">
+            {searchLabel
+              ? `Nothing matches "${searchLabel}". Try another word.`
+              : "No product matches your filters."}
+          </p>
+        </div>
       )}
 
       {/* Product grid */}

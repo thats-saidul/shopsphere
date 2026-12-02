@@ -47,15 +47,7 @@ function Topbar({ onMenuClick }) {
 
         {/* Right side: theme toggle + profile link + logout */}
         <div className="ml-auto flex items-center gap-3 md:gap-4">
-          <button
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            className="p-2 rounded-lg text-dark dark:text-white hover:bg-page transition"
-          >
-            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
+          
 
           {/* Avatar + name: opens the profile page */}
           <Link
