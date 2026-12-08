@@ -14,7 +14,7 @@ export function ProductProvider({ children }) {
   // Categories: the saved list + every category a product uses
   const [savedCategories, setSavedCategories] = useLocalStorage(
     "categories",
-    []
+    [],
   );
   const categories = [
     ...new Set([...savedCategories, ...products.map((p) => p.category)]),
@@ -60,8 +60,8 @@ export function ProductProvider({ children }) {
   const updateProduct = (id, data) => {
     setProducts(
       products.map((p) =>
-        p.id === id ? { ...p, ...data, price: Number(data.price) } : p
-      )
+        p.id === id ? { ...p, ...data, price: Number(data.price) } : p,
+      ),
     );
     api.put(`/products/${id}`, data).catch(() => {});
     toast.success("Product updated");
@@ -78,7 +78,7 @@ export function ProductProvider({ children }) {
   const setStock = (id, stock) => {
     const clean = Math.max(0, Math.floor(Number(stock) || 0));
     setProducts(
-      products.map((p) => (p.id === id ? { ...p, stock: clean } : p))
+      products.map((p) => (p.id === id ? { ...p, stock: clean } : p)),
     );
   };
 
@@ -91,14 +91,14 @@ export function ProductProvider({ children }) {
         return item
           ? { ...p, stock: Math.max(0, getStock(p) - item.quantity) }
           : p;
-      })
+      }),
     );
   };
 
   // ---------- CATEGORIES ----------
   const isTaken = (name, except = null) =>
     categories.some(
-      (c) => c !== except && c.toLowerCase() === name.toLowerCase()
+      (c) => c !== except && c.toLowerCase() === name.toLowerCase(),
     );
 
   const addCategory = (name) => {
@@ -128,8 +128,8 @@ export function ProductProvider({ children }) {
     setSavedCategories(categories.map((c) => (c === oldName ? clean : c)));
     setProducts(
       products.map((p) =>
-        p.category === oldName ? { ...p, category: clean } : p
-      )
+        p.category === oldName ? { ...p, category: clean } : p,
+      ),
     );
     toast.success("Category updated");
     return true;
@@ -148,8 +148,8 @@ export function ProductProvider({ children }) {
     if (hasProducts) {
       setProducts(
         products.map((p) =>
-          p.category === name ? { ...p, category: moveTo } : p
-        )
+          p.category === name ? { ...p, category: moveTo } : p,
+        ),
       );
     }
     toast.success("Category deleted");
